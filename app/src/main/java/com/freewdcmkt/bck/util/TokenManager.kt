@@ -12,66 +12,72 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeoutOrNull
 
-// preferencesDataStore 委托必须在顶层声明，且每个文件名只允许有一个委托
 private val Context.tokenDataStore by preferencesDataStore(name = "token")
 
 object TokenManager {
     private val TOKEN = stringPreferencesKey("token")
 
+    @Volatile
     private lateinit var dataStore: DataStore<Preferences>
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-
-    /** 内存缓存。@Volatile 保证拦截器线程能看到 init 线程的写入 */
-    @Volatile
-    private var cachedToken: String? = null
-
-    /** 首次加载完成信号，避免 init 阻塞主线程，又保证 getToken 能等到值 */
     private var loadSignal = CompletableDeferred<Unit>()
+
+    // 内存为准，DataStore 只负责持久化
+    private val _tokenFlow = MutableStateFlow<String?>(null)
+    val tokenFlow: StateFlow<String?> = _tokenFlow.asStateFlow()   // ← 内存流，不是 dataStore.data
+
+    suspend fun awaitInit() { loadSignal.await() }
 
     fun init(context: Context) {
         dataStore = context.tokenDataStore
         loadSignal = CompletableDeferred()
         scope.launch {
-            cachedToken = runCatching {
-                dataStore.data
-                    .catch { emit(emptyPreferences()) }
-                    .map { it[TOKEN] }
-                    .first()
-            }.getOrNull()
+            runCatching {
+                dataStore.data.catch { emit(emptyPreferences()) }.map { it[TOKEN] }.first()
+            }.getOrNull()?.let { _tokenFlow.value = it }
             loadSignal.complete(Unit)
         }
     }
 
-    /**
-     * 同步读取，供 OkHttp 拦截器等非协程场景使用。
-     * 若首次加载尚未完成会阻塞等待——拦截器运行在 OkHttp 的 IO 线程，可接受。
-     * 不要在主线程调用（首次加载可能会阻塞几十毫秒）。
-     */
     fun getToken(): String? {
         if (!loadSignal.isCompleted) {
-            runBlocking { loadSignal.await() }
+            runBlocking { withTimeoutOrNull(5_000) { loadSignal.await() } }
         }
-        return cachedToken
+        return _tokenFlow.value
     }
-    // TokenManager.kt 追加
-    fun getTokenFlow(): Flow<String?> =
-        dataStore.data
-            .catch { emit(emptyPreferences()) }
-            .map { it[TOKEN] }
+
     suspend fun saveToken(token: String) {
-        cachedToken = token
+        _tokenFlow.value = token
         dataStore.edit { it[TOKEN] = token }
     }
 
     suspend fun clearToken() {
-        cachedToken = null
+        _tokenFlow.value = null
         dataStore.edit { it.remove(TOKEN) }
     }
 
+    fun invalidateIfMatches(expected: String?) {
+        if (expected == null) return
+        if (!_tokenFlow.compareAndSet(expected, null)) return
+        scope.launch {
+            runCatching {
+                dataStore.edit { prefs ->
+                    val current = _tokenFlow.value
+                    if (current == null) prefs.remove(TOKEN)
+                    else prefs[TOKEN] = current
+                }
+            }
+        }
+    }
 }

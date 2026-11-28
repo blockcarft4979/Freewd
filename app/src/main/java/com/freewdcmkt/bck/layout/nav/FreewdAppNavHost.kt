@@ -112,9 +112,8 @@ fun FreewdAppNavHost(
                     onToNotification = { backStack.add(NotificationScreen()) },
                     onToSearch = { backStack.add(SearchScreen) },
                     onToSettings = { backStack.add(SettingsScreenData) },
-                    onToUserProfile = { backStack.add(UserProfileScreen(it)) },
-                    onToChangePassword = {backStack.add(ChangePasswordScreenData)}
-                )
+                    onToUserProfile = { backStack.add(UserProfileScreen(it)) }
+                ) { backStack.add(ChangePasswordScreenData) }
             }
 
             entry<SearchScreen> {
@@ -146,7 +145,7 @@ fun FreewdAppNavHost(
             }
 
             entry<BrowserScreenData> { args ->
-                BrowserLayout(args.url, onBack = {backStack.removeLastOrNull()})
+                BrowserLayout(args.url, onBack = { backStack.removeLastOrNull() })
             }
 
             entry<PostFeedScreen> {
@@ -167,7 +166,7 @@ fun FreewdAppNavHost(
                     onBack = { backStack.removeLastOrNull() }
                 )
             }
-            entry<ChangePasswordScreenData> { ChangePasswordHost{} }
+            entry<ChangePasswordScreenData> { ChangePasswordHost(onChangedPassword = { backStack.removeLastOrNull() }) }
             entry<AboutAppScreenData> { About() }
             entry<SettingsScreenData> { Settings(onToAboutApp = { backStack.add(AboutAppScreenData) }) }
 

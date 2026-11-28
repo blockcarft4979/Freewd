@@ -27,6 +27,6 @@ data class UserProfileData(
     val postCount: Int = 0,
     val totalLikes: Int = 0,
     val checkInDays: Int = 0,
-    val lastCheckinDate: String? = null,
+    val lastCheckinDate: String = "",
     val unreadCount: Int = 0
 )

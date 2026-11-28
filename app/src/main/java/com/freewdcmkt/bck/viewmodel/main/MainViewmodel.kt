@@ -21,6 +21,27 @@ class MainViewmodel(application: Application) : ViewModel() {
                     if (isLogin && TokenManager.getToken() != null) LoginState.LoggedIn else LoginState.LoggedOut
             }
         }
+
+        viewModelScope.launch {
+            TokenManager.awaitInit()
+            var last = TokenManager.getToken()
+            if (last.isNullOrBlank()) {
+                _loginState.value = LoginState.LoggedOut
+            }
+
+            TokenManager.tokenFlow.collect { token ->
+                if (token == last) return@collect
+                last = token
+                if (token.isNullOrBlank()) {
+                    // 401 被动登出 / 主动登出：清用户数据 + 切登录页
+                    viewModelScope.launch { UserInfoManager.clearAllData() }
+                    _loginState.value = LoginState.LoggedOut
+                } else {
+                    // 登录 / 换号 / refresh
+                    _loginState.value = LoginState.LoggedIn
+                }
+            }
+        }
     }
 }
 

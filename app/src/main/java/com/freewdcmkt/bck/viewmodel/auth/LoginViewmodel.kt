@@ -5,7 +5,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.freewdcmkt.bck.data.request.LoginRequestData
 import com.freewdcmkt.bck.util.UserInfoManager
-import com.freewdcmkt.bck.util.initUserInfo
 import com.freewdcmkt.bck.util.network.ApiResult
 import com.freewdcmkt.bck.util.network.RetroV2Client
 import com.freewdcmkt.bck.util.network.safeApiCall
@@ -31,7 +30,7 @@ class LogInViewModel() : ViewModel() {
                 is ApiResult.Success -> {
                     val loginData = result.data
                     if (loginData != null) {
-                        initUserInfo(loginData, qq)
+                       UserInfoManager.initUserInfo(loginData, qq)
                         _loginUiState.value = LoginUiState.NoAction
                         UserInfoManager.isLoginFlow().first()
                     } else {

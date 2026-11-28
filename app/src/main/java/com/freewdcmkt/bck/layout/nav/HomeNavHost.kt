@@ -32,10 +32,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -60,6 +62,8 @@ import com.freewdcmkt.bck.components.freewd.UserCard
 import com.freewdcmkt.bck.data.common.UserInfoData
 import com.freewdcmkt.bck.layout.ui.community.FeedListHost
 import com.freewdcmkt.bck.layout.ui.user.Me
+import com.freewdcmkt.bck.util.TokenManager
+import com.freewdcmkt.bck.util.UserInfoManager
 import com.freewdcmkt.bck.viewmodel.community.FeedListViewmodel
 import com.freewdcmkt.bck.viewmodel.nav.HomeUiState
 import com.freewdcmkt.bck.viewmodel.nav.HomeViewmodel
@@ -76,7 +80,7 @@ fun HomeNavHost(
     onToSearch: () -> Unit,
     onToSettings: () -> Unit,
     onToUserProfile: (uid: Int) -> Unit,
-    onToChangePassword: () -> Unit
+    onToChangePassword: () -> Unit,
 ) {
     val lifecycleOwner = LocalLifecycleOwner.current
     val context = LocalContext.current
@@ -103,6 +107,24 @@ fun HomeNavHost(
     val haptic = LocalHapticFeedback.current
 
     val unknownError = stringResource(R.string.unknown_error)
+
+    // HomeNavHost.kt
+//    LaunchedEffect(Unit) {
+//
+//        TokenManager.awaitInit()
+//        var lastToken = TokenManager.getToken()
+//        TokenManager.tokenFlow.collect { token ->
+//            if (token == lastToken) return@collect
+//            lastToken = token
+//
+//            if (!token.isNullOrBlank()) {
+//                // 登录 / 换号 / refresh：拉数据
+//                viewmodel.verifyToken()
+//                viewmodel.fetchData(true)
+//                feedListViewmodel.fetchData(true)
+//            }
+//        }
+//    }
 
     LaunchedEffect(isShowNoNetwork) {
         if (isShowNoNetwork) {
@@ -134,7 +156,6 @@ fun HomeNavHost(
                 Me(
                     onToSettings = onToSettings,
                     onToFeedDetail = { id ->
-                        scope.launch { drawerState.close() }
                         onToFeedDetail(id)
                     },
                     onToChangePassword = onToChangePassword
@@ -227,10 +248,30 @@ private fun HomeUI(
 ) {
 
     val homeUiState by homeViewmodel.homeUiState.collectAsState()
-    val listState = rememberLazyListState()
-    val fabVisible by remember { derivedStateOf { !listState.isScrollInProgress } }
-    val feedUiState by feedListViewmodel.feedUiState.collectAsState()
     val haptic = LocalHapticFeedback.current
+    val listState = rememberLazyListState()
+
+    var fabVisible by remember { mutableStateOf(true) }
+    LaunchedEffect(listState) {
+        var prevIndex = listState.firstVisibleItemIndex
+        var prevOffset = listState.firstVisibleItemScrollOffset
+
+        snapshotFlow {
+            listState.firstVisibleItemIndex to listState.firstVisibleItemScrollOffset
+        }.collect { (index, offset) ->
+            fabVisible = when {
+                index == 0 && offset == 0 -> true      // 回到顶部：永远显示
+                index > prevIndex -> false             // 换 index 且往前翻 = 下滑
+                index < prevIndex -> true              // 换 index 且往后翻 = 上滑
+                offset > prevOffset -> false           // 同 index，offset 增大 = 下滑
+                offset < prevOffset -> true            // 同 index，offset 减小 = 上滑
+                else -> fabVisible                     // 位置没变，维持
+            }
+            prevIndex = index
+            prevOffset = offset
+        }
+    }
+
 
 // HomeNavHost / HomeUI
     LaunchedEffect(refreshViewModel.feedRefresh) {

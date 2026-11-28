@@ -34,7 +34,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -75,7 +74,6 @@ import kotlinx.coroutines.launch
 @Composable
 fun Me(
     viewmodel: MeViewModel = viewModel(),
-    profileViewmodel: UserProfileViewmodel = viewModel(),
     onToSettings: () -> Unit,
     onToFeedDetail: (id: Int) -> Unit,
     onToChangePassword: () -> Unit
@@ -87,7 +85,6 @@ fun Me(
     val localExp by UserInfoData.exp.collectAsState()
     val localQq by UserInfoData.account.collectAsState()
 
-    // ---- 签到 / 对话框 ----
     val isShowChenInDialog by viewmodel.isShowChenInDialog.collectAsState()
     val isChecked by UserInfoData.isChecked.collectAsState()
     val checkInDays by UserInfoData.checkInDays.collectAsState()
@@ -102,19 +99,36 @@ fun Me(
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
-    // ---- 帖子列表 ----
-    val networkProfile by profileViewmodel.profile.collectAsState()
     val profileVm: UserProfileViewmodel = viewModel()
+    val networkProfile by profileVm.profile.collectAsState()
     val posts by profileVm.posts.collectAsState()
     val isLoadingPosts by profileVm.isLoadingPosts.collectAsState()
     val hasMore by profileVm.hasMore.collectAsState()
     val isLoadingMore by profileVm.isLoadingMore.collectAsState()
     val uiState by profileVm.uiState.collectAsState()
 
-    val listState = rememberLazyListState()
 
+    val listState = rememberLazyListState()
+//    LaunchedEffect(Unit) {
+//        TokenManager.awaitInit()                       // 等真实值就位
+//        var lastToken = TokenManager.getToken()        // 现在拿到的就是"当前真实 token"
+//        TokenManager.tokenFlow.collect { token ->
+//            if (token == lastToken) return@collect     // 首次 replay 直接跳过
+//            lastToken = token
+//
+//            if (token.isNullOrBlank() && localUid > 0 ){
+//               profileVm.load(localUid,true)
+//            }
+//        }
+//    }
     LaunchedEffect(localUid) {
-        if (localUid > 0) profileVm.load(localUid)
+        if (localUid > 0) {
+            // forceRefresh 兜底：即使 VM 还活着、loadedTargetUid 没被清，也一定能重新拉
+            profileVm.load(localUid)
+        } else {
+            // 登出时清空（如果 Me 还活着），下一次进来是全新状态
+            profileVm.reset()
+        }
     }
     LaunchedEffect(listState, hasMore) {
         snapshotFlow {
@@ -126,7 +140,6 @@ fun Me(
         }
     }
 
-    // 本地拼的 profile：永远非空，网络怎么着都不影响 header
     val localProfile = remember(localUid, localUsername, localBio, localQq, localExp) {
         UserProfileData(
             uid = localUid,
@@ -136,7 +149,15 @@ fun Me(
             xp = localExp,
         )
     }
-    val displayProfile = networkProfile ?: localProfile
+    val displayProfile =
+        remember(networkProfile, localProfile, localUsername, localBio, localQq, localExp) {
+            networkProfile?.copy(
+                username = localUsername,
+                qq = localQq,
+                bio = localBio,
+                xp = localExp,
+            ) ?: localProfile
+        }
 
     val density = LocalDensity.current
     val avatarThresholdPx = with(density) { 74.dp.toPx() }
@@ -211,7 +232,10 @@ fun Me(
                             checkInDays = checkInDays,
                             isChecked = isChecked,
                             onCheckIn = { viewmodel.checkIn() },
-                            onConfirmUsername = { viewmodel.submitUsername(it) },
+                            onConfirmUsername = {
+                                viewmodel.submitUsername(it)
+                                profileVm.updateLocalUsername(it)
+                            },
                             onConfirmBio = { viewmodel.updateBio(it) },
                             onToSettings = onToSettings,
                             onToChangePassword = onToChangePassword
@@ -288,7 +312,7 @@ private fun MeActionCards(
     onConfirmUsername: (String) -> Unit,
     onConfirmBio: (String) -> Unit,
     onToSettings: () -> Unit,
-    onToChangePassword:()-> Unit
+    onToChangePassword: () -> Unit
 ) {
     val isShowDialog = rememberSaveable { mutableStateOf(false) }
     val isShowEditDialog = rememberSaveable { mutableStateOf(false) }
@@ -326,7 +350,7 @@ private fun MeActionCards(
             onConfirm = {
                 scope.launch {
                     TokenManager.clearToken()
-                    UserInfoManager.clearAllData()
+//                    UserInfoManager.clearAllData()
                 }
                 isShowDialog.value = false
             },

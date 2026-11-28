@@ -84,10 +84,7 @@ class UserProfileViewmodel : ViewModel() {
                     _profile.value = data
                     _uiState.value = UserProfileUiState.Success
                     if (data.qq == UserInfoData.account.value) {
-                        UserInfoManager.saveUserBio(data.bio)
-                        UserInfoManager.saveLastCheckInDate(data.lastCheckinDate ?: "")
-                        UserInfoManager.saveExp(data.xp)
-                        UserInfoManager.saveCheckInDays(data.checkInDays)
+                        UserInfoManager.initUserProfile(data)
                     }
                     loadPosts(targetUid = uid, page = 1, isAppend = false)
                 }
@@ -197,6 +194,25 @@ class UserProfileViewmodel : ViewModel() {
         }
     }
 
+    /*更新帖子用户名*/
+    fun updateLocalUsername(newUsername: String) {
+        val myUid = UserInfoData.uid.value
+
+        // 1. 资料卡（_profile 为 null 时 copy 不会生效，但 displayProfile 的兜底合并会兜住）
+        _profile.value = _profile.value?.copy(username = newUsername)
+
+        // 2. 帖子列表：只改自己发的、非匿名的帖子
+        if (myUid > 0) {
+            _posts.value = _posts.value.map { post ->
+                if (post.uid != 0 && post.uid == myUid) {
+                    post.copy(username = newUsername)
+                } else {
+                    post
+                }
+            }
+        }
+    }
+
     /** 点赞：乐观更新 + 失败回滚 */
     fun toggleLike(postId: Int) {
         val list = _posts.value
@@ -241,6 +257,18 @@ class UserProfileViewmodel : ViewModel() {
                 }
             }
         }
+    }
+    /** 登出 / 换号时清空，避免下次进入复用旧的成功态 */
+    fun reset() {
+        loadedTargetUid = null
+        currentPage = 0
+        totalPages = 0
+        _hasMore.value = false
+        _isLoadingMore.value = false
+        _isLoadingPosts.value = false
+        _posts.value = emptyList()
+        _profile.value = null
+        _uiState.value = UserProfileUiState.Loading
     }
 }
 

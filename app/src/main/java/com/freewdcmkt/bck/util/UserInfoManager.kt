@@ -10,6 +10,7 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.freewdcmkt.bck.data.screen.LoginData
+import com.freewdcmkt.bck.data.screen.UserProfileData
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
@@ -77,15 +78,21 @@ object UserInfoManager {
 
     suspend fun saveLastCheckInDate(date: String) = dataStore.setValue(CHECK_IN_DATE, date)
     fun getLastCheckInDate() = dataStore.getValueFlow(CHECK_IN_DATE, "")
+
+    suspend fun initUserInfo(data: LoginData, qq: String) {
+        TokenManager.saveToken(data.token)
+        saveUsername(data.username)
+        saveUid(data.uid)
+        saveLogin(isLogin = true)
+        saveUserAccount(qq = qq)
+    }
+
+    suspend fun initUserProfile(data:UserProfileData){
+        saveUsername(data.username)
+        saveUserBio(data.bio)
+        saveLastCheckInDate(data.lastCheckinDate)
+        saveCheckInDays(data.checkInDays)
+        saveExp(data.xp)
+    }
 }
 
-suspend fun initUserInfo(loginData: LoginData, qq: String) {
-    TokenManager.saveToken(loginData.token)
-    UserInfoManager.saveUsername(loginData.username)
-    UserInfoManager.saveUid(loginData.uid)
-    UserInfoManager.saveExp(loginData.xp)
-    UserInfoManager.saveCheckInDays(loginData.checkInDays)
-    UserInfoManager.saveLastCheckInDate(loginData.lastCheckInDate ?: "")
-    UserInfoManager.saveLogin(isLogin = true)
-    UserInfoManager.saveUserAccount(qq = qq)
-}

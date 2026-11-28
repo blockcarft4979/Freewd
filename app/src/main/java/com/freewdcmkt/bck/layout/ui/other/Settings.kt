@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.sp
 import com.freewdcmkt.bck.R
 import com.freewdcmkt.bck.components.freewd.FreewdSwitch
 import com.freewdcmkt.bck.components.freewd.ItemCard
+import com.freewdcmkt.bck.components.ui.CommonItemCard
 import com.freewdcmkt.bck.util.dynamicColorFlow
 import com.freewdcmkt.bck.util.pureBlackTheme
 import com.freewdcmkt.bck.util.setDynamicColor
@@ -47,22 +48,20 @@ fun Settings(onToAboutApp: () -> Unit) {
                 text = stringResource(R.string.setting_theme_hint),
                 color = MaterialTheme.colorScheme.primary
             )
-            Card(shape = RoundedCornerShape(16.dp)) {
-                Column(modifier = Modifier.padding(10.dp)) {
-                    FreewdSwitch(
-                        stringResource(R.string.setting_enable_dynamic_hint),
-                        checked = enabledDynamicColors && dynamicColorSupported,
-                        onCheckedChange = { scope.launch { context.setDynamicColor(it) } },
-                        modifier = Modifier.fillMaxWidth(),
-                        enabled = dynamicColorSupported
-                    )
-                    FreewdSwitch(
-                        stringResource(R.string.setting_black_theme_hint),
-                        checked = enabledPureBlackTheme,
-                        onCheckedChange = { scope.launch { context.setPureBlackTheme(it) } },
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
+            CommonItemCard(modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) {
+                FreewdSwitch(
+                    stringResource(R.string.setting_enable_dynamic_hint),
+                    checked = enabledDynamicColors && dynamicColorSupported,
+                    onCheckedChange = { scope.launch { context.setDynamicColor(it) } },
+                    modifier = Modifier.fillMaxWidth(),
+                    enabled = dynamicColorSupported
+                )
+                FreewdSwitch(
+                    stringResource(R.string.setting_black_theme_hint),
+                    checked = enabledPureBlackTheme,
+                    onCheckedChange = { scope.launch { context.setPureBlackTheme(it) } },
+                    modifier = Modifier.fillMaxWidth(),
+                )
             }
 
             Text(
@@ -70,10 +69,13 @@ fun Settings(onToAboutApp: () -> Unit) {
                 text = stringResource(R.string.about_hint),
                 color = MaterialTheme.colorScheme.primary
             )
-            ItemCard(
-                name = stringResource(R.string.about_app_hint),
-                onClick = onToAboutApp
-            )
+            CommonItemCard() {
+                ItemCard(
+                    name = stringResource(R.string.about_app_hint),
+                    onClick = onToAboutApp
+                )
+            }
+
         }
     }
 }

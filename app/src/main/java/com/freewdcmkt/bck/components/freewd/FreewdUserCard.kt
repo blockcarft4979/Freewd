@@ -18,7 +18,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.freewdcmkt.bck.R
@@ -40,6 +39,7 @@ fun UserCard(imageUrl: String, username: String, uid: String? = null, onClick: (
         }
     }
 }
+
 @Composable
 fun UserProfileHeader(data: UserProfileData) {
     Card(
@@ -70,11 +70,8 @@ fun UserProfileHeader(data: UserProfileData) {
                     }
                 }
             }
-
-            Spacer(modifier = Modifier.height(16.dp))
             ContentText(data.bio.ifBlank { stringResource(R.string.user_no_bio_hint) })
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-            Spacer(modifier = Modifier.height(14.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
             Row(
                 modifier = Modifier.fillMaxWidth(),

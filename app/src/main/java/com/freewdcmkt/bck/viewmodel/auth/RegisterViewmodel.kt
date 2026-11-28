@@ -5,7 +5,6 @@ import androidx.lifecycle.viewModelScope
 import com.freewdcmkt.bck.data.request.RegisterRequestData
 import com.freewdcmkt.bck.data.request.SendAuthCodeRequestData
 import com.freewdcmkt.bck.util.UserInfoManager
-import com.freewdcmkt.bck.util.initUserInfo
 import com.freewdcmkt.bck.util.network.ApiResult
 import com.freewdcmkt.bck.util.network.RetroV2Client
 import com.freewdcmkt.bck.util.network.safeApiCall
@@ -77,7 +76,7 @@ class RegisterViewmodel : ViewModel() {
                 is ApiResult.Success -> {
                     val loginData = result.data
                     if (loginData != null) {
-                        initUserInfo(loginData, qq)
+                        UserInfoManager.initUserInfo(loginData, qq)
                         UserInfoManager.isLoginFlow().first()
                     } else {
                         _registerUiState.value = RegisterUiState.Error("Data Error")

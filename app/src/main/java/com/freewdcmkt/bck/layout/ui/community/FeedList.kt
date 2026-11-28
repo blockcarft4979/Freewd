@@ -51,7 +51,6 @@ fun FeedListHost(
     val listState = listState
 
     val feedList = feedListData?.feed ?: emptyList()
-    val fabVisible by remember { derivedStateOf { !listState.isScrollInProgress } }
 
 
 

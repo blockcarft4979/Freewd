@@ -44,14 +44,6 @@ class HomeViewmodel(application: Application) : AndroidViewModel(application) {
                 _savedNotificationId.value = id
             }
         }
-        viewModelScope.launch {
-            TokenManager.getTokenFlow()
-                .drop(1)
-                .distinctUntilChanged()
-                .filterNotNull()
-                .collect { fetchData(true) }
-        }
-
         fetchData(true)
         verifyToken()
     }

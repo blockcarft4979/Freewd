@@ -103,9 +103,10 @@ fun About() {
             ) {
                 Text(
                     text = stringResource(R.string.app_introduction),
-                    modifier = Modifier.padding(20.dp),
+                    modifier = Modifier.padding(20.dp).fillMaxWidth(),
                     style = MaterialTheme.typography.bodyMedium,
-                    lineHeight = 22.sp
+                    lineHeight = 22.sp,
+                    textAlign = TextAlign.Center
                 )
             }
             Spacer(modifier = Modifier.height(24.dp))
