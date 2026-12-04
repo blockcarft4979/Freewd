@@ -25,10 +25,6 @@
     <string name="agree_prefix">I have read the </string>
     <!-- 可点击的用户协议 -->
     <string name="agree_user_agreement_and_agree_privacy_policy"> User Agreement and Privacy Policy </string>
-    <!-- 中间的连接词 -->
-    <string name="agree_middle">  and  </string>
-    <!-- 可点击的隐私政策 -->
-    <string name="agree_privacy_policy">  Privacy Policy  </string>
 
     <string name="confirm_password_hint">Confirm password</string>
     <string name="forget_password_hint">Forget password?</string>
@@ -156,5 +152,5 @@
     <string name="delete_feed_failed_hint">Failed to delete post</string>
     <string name="delete_reply_failed_hint">Failed to delete comment</string>
     <!--=====通用提示===-->
-    <string name="edit_post_hint">Edit Post</string>
+    <string name="edit_post_hint">Edit</string>
 </resources>

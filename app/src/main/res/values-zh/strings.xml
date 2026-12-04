@@ -23,10 +23,7 @@
     <string name="send_auth_code">发送验证码</string>
     <string name="wait_send_auth_code">请等待 %s 秒后重试</string>
     <string name="agree_prefix">我已阅读</string>
-    <string name="agree_user_agreement">用户协议</string>
     <string name="agree_user_agreement_and_agree_privacy_policy">用户协议 和 隐私政策</string>
-    <string name="agree_middle">和</string>
-    <string name="agree_privacy_policy">隐私政策</string>
 
     <string name="confirm_password_hint">确认密码</string>
     <string name="forget_password_hint">忘记密码了？</string>

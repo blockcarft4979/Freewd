@@ -22,10 +22,9 @@
     <string name="send_auth_code">發送驗證碼</string>
     <string name="wait_send_auth_code">請等待 %s 秒後重試</string>
     <string name="agree_prefix">我已閱讀並同意</string>
-    <string name="agree_user_agreement">使用者條款</string>
-    <string name="agree_middle">與</string>
-    <string name="agree_privacy_policy">隱私權政策</string>
 
+
+    <string name="agree_user_agreement_and_agree_privacy_policy">使用者條款和隱私權政策</string>
     <string name="confirm_password_hint">確認密碼</string>
     <string name="forget_password_hint">忘記密碼？</string>
 
@@ -145,10 +144,12 @@
     <string name="no_internet_hint">無網路連線，請檢查你的網路設定。</string>
     <string name="data_error_hint">資料解析失敗，請重試。</string>
     <!-- ========== 貼文詳情操作失敗提示 ========== -->
+    <string name="feed_edited">已編輯</string>
     <string name="add_comment_hint">這裡還沒有任何內容。想說點什麼嗎？</string>
     <string name="like_failed_hint">按讚狀態更新失敗</string>
     <string name="reply_failed_hint">留言傳送失敗</string>
     <string name="delete_feed_failed_hint">貼文刪除失敗</string>
     <string name="delete_reply_failed_hint">留言刪除失敗</string>
+    <string name="edit_post_hint">編輯</string>
 
 </resources>

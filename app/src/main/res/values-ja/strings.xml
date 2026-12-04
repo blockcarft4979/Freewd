@@ -23,10 +23,9 @@
     <string name="send_auth_code">コードを送信</string>
     <string name="wait_send_auth_code">%s 秒後にもう一度お試しください</string>
     <string name="agree_prefix">私は以下の内容を読み、同意します。</string>
-    <string name="agree_user_agreement">利用規約</string>
-    <string name="agree_middle">および</string>
-    <string name="agree_privacy_policy">プライバシーポリシー</string>
 
+
+    <string name="agree_user_agreement_and_agree_privacy_policy">利用規約とプライバシーポリシー</string>
     <string name="confirm_password_hint">パスワードの確認</string>
     <string name="forget_password_hint">パスワードをお忘れですか？</string>
 
@@ -145,9 +144,11 @@
     <string name="user_no_bio_hint">このユーザーは怠け者で、何も書いていません</string>
     <string name="setting_enable_dynamic_hint">ダイナミックカラー</string>
     <!-- ========== Feed 詳細の操作失敗 ========== -->
+    <string name="feed_edited">編集済み</string>
     <string name="add_comment_hint">まだ何もありません。何かコメントしてみませんか？</string>
     <string name="like_failed_hint">いいねの更新に失敗しました</string>
     <string name="reply_failed_hint">コメントの送信に失敗しました</string>
     <string name="delete_feed_failed_hint">投稿の削除に失敗しました</string>
     <string name="delete_reply_failed_hint">コメントの削除に失敗しました</string>
+    <string name="edit_post_hint">編集</string>
 </resources>
