@@ -118,6 +118,12 @@ interface V2ApiService {
     @POST(RetroApi.Post.UPLOAD_POST)
     suspend fun uploadPost(@Body requestData: PostFeedRequestData): Response<ApiResponse<PostFeedData>>
 
+    @POST(RetroApi.Post.EDIT_POST)
+    suspend fun editPost(
+        @Path("id") id: Int,
+        @Body data: PostFeedRequestData
+    ): Response<ApiResponse<Unit>>
+
     @Multipart
     @POST(RetroApi.Post.IMG_UPLOAD)
     suspend fun uploadImg(@Part file: MultipartBody.Part): Response<ApiResponse<UploadImgData>>

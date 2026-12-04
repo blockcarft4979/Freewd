@@ -140,7 +140,11 @@ fun FreewdAppNavHost(
                         backStack.removeLastOrNull()
                     },
                     onBack = { backStack.removeLastOrNull() },
-                    onToUserProfile = { backStack.add(UserProfileScreen(it)) }
+                    onToUserProfile = { backStack.add(UserProfileScreen(it)) },
+                    onToEdit = {
+                        backStack.removeLastOrNull()
+                        backStack.add(PostFeedScreen(it))
+                    }
                 )
             }
 
@@ -148,8 +152,9 @@ fun FreewdAppNavHost(
                 BrowserLayout(args.url, onBack = { backStack.removeLastOrNull() })
             }
 
-            entry<PostFeedScreen> {
+            entry<PostFeedScreen> { args ->
                 PostFeedLayout(
+                    feedData = args.data,
                     onUploaded = {
                         refreshViewModel.feedRefresh = true
                         backStack.removeLastOrNull()

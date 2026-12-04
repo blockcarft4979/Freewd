@@ -122,26 +122,26 @@ fun FreewdAgreementCheckBox(
                     textDecoration = TextDecoration.Underline
                 )
             ) {
-                append(stringResource(R.string.agree_user_agreement))
+                append(stringResource(R.string.agree_user_agreement_and_agree_privacy_policy))
             }
             pop()
 
-            withStyle(SpanStyle(fontSize = 14.sp,color = MaterialTheme.colorScheme.onSurface)) {
-                append(stringResource(R.string.agree_middle))
-            }
-
-            pushStringAnnotation(tag = "privacy_policy", annotation = "")
-            withStyle(
-                SpanStyle(
-                    fontSize = 14.sp,
-                    color = MaterialTheme.colorScheme.primary,
-                    fontWeight = FontWeight.Bold,
-                    textDecoration = TextDecoration.Underline
-                )
-            ) {
-                append(stringResource(R.string.agree_privacy_policy))
-            }
-            pop()
+//            withStyle(SpanStyle(fontSize = 14.sp,color = MaterialTheme.colorScheme.onSurface)) {
+//                append(stringResource(R.string.agree_middle))
+//            }
+//
+//            pushStringAnnotation(tag = "privacy_policy", annotation = "")
+//            withStyle(
+//                SpanStyle(
+//                    fontSize = 14.sp,
+//                    color = MaterialTheme.colorScheme.primary,
+//                    fontWeight = FontWeight.Bold,
+//                    textDecoration = TextDecoration.Underline
+//                )
+//            ) {
+//                append(stringResource(R.string.agree_privacy_policy))
+//            }
+//            pop()
         }
 
         ClickableText(

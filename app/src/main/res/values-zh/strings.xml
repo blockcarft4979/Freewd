@@ -24,6 +24,7 @@
     <string name="wait_send_auth_code">请等待 %s 秒后重试</string>
     <string name="agree_prefix">我已阅读</string>
     <string name="agree_user_agreement">用户协议</string>
+    <string name="agree_user_agreement_and_agree_privacy_policy">用户协议 和 隐私政策</string>
     <string name="agree_middle">和</string>
     <string name="agree_privacy_policy">隐私政策</string>
 
@@ -145,9 +146,11 @@
     <string name="setting_enable_dynamic_hint">动态取色</string>
     <string name="setting_theme_hint">主题</string>
     <!-- ========== 帖子详情操作失败提示 ========== -->
+    <string name="feed_edited">已编辑</string>
     <string name="add_comment_hint">似乎什么都没有，说点什么？</string>
     <string name="like_failed_hint">点赞状态更新失败</string>
     <string name="reply_failed_hint">评论发送失败</string>
     <string name="delete_feed_failed_hint">帖子删除失败</string>
     <string name="delete_reply_failed_hint">评论删除失败</string>
+    <string name="edit_post_hint">编辑</string>
 </resources>

@@ -17,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.freewdcmkt.bck.R
 import com.freewdcmkt.bck.api.userAvatarUrl
@@ -112,7 +113,12 @@ fun FeedDetailCard(
                 modifier = Modifier.weight(1f)
             ) {
                 UsernameText(feed.username)
-                DateText(feed.date)
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) { if (feed.edited == true) HintText(text = stringResource(R.string.feed_edited))
+                    DateText (feed.date) }
+
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)

@@ -87,7 +87,7 @@ fun DateText(text: String) {
         Box(
             modifier = Modifier
                 .padding(end = 8.dp)
-                .size(3.dp)
+                .size(6.dp)
                 .clip(CircleShape)
                 .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.5f))
         )
@@ -133,7 +133,32 @@ fun LevelText(text: String) {
         )
     }
 }
-
+@Composable
+fun HintText(modifier: Modifier = Modifier, text: String){
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            modifier = modifier
+                .padding(end = 8.dp)
+                .size(6.dp)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.5f))
+        )
+        Text(
+            text = formatTime(text),
+            style = TextStyle(
+                fontSize = 10.sp,
+                lineHeight = 16.sp,
+                platformStyle = PlatformTextStyle(includeFontPadding = false)
+            ),
+            color = Color.Gray,
+            fontWeight = FontWeight.Medium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+}
 @Composable
 fun UidText(text: String) {
     Row(

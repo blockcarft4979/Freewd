@@ -63,8 +63,8 @@ import com.freewdcmkt.bck.components.freewd.FreewdLoadingDialog
 import com.freewdcmkt.bck.components.freewd.FreewdSwitch
 import com.freewdcmkt.bck.components.freewd.ImageCard
 import com.freewdcmkt.bck.components.freewd.UserIcon
-import com.freewdcmkt.bck.components.ui.PreviewImgUi
 import com.freewdcmkt.bck.data.common.UserInfoData
+import com.freewdcmkt.bck.data.screen.FeedDetailData
 import com.freewdcmkt.bck.util.file.uriToFile
 import com.freewdcmkt.bck.viewmodel.community.PostFeedUiState
 import com.freewdcmkt.bck.viewmodel.community.PostFeedViewmodel
@@ -74,6 +74,7 @@ import java.io.File
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PostFeedLayout(
+    feedData: FeedDetailData? = null,
     onUploaded: () -> Unit,
     onBack: () -> Unit,
     viewmodel: PostFeedViewmodel = viewModel()
@@ -90,8 +91,8 @@ fun PostFeedLayout(
     val isUploadingImg = rememberSaveable { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
-    var message by rememberSaveable { mutableStateOf("") }
-    var isMarkdown by rememberSaveable { mutableStateOf(false) }
+    var message by rememberSaveable { mutableStateOf(feedData?.msg ?: "") }
+    var isMarkdown by rememberSaveable { mutableStateOf(feedData?.isMarkdown ?: false) }
     var isAnonymous by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(uiState) {
@@ -109,7 +110,11 @@ fun PostFeedLayout(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.add_post_hint)) },
+                title = {
+                    if (feedData == null) Text(stringResource(R.string.add_post_hint)) else Text(
+                        stringResource(R.string.edit_post_hint)
+                    )
+                },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(
@@ -129,7 +134,7 @@ fun PostFeedLayout(
                     .padding(horizontal = 15.dp, vertical = 8.dp)
                     .imePadding()
             ) {
-                FreewdSwitch(
+                if (feedData == null) FreewdSwitch(
                     stringResource(R.string.anonymous_post_hint),
                     checked = isAnonymous,
                     onCheckedChange = { isAnonymous = it },
@@ -137,8 +142,13 @@ fun PostFeedLayout(
                 )
                 Button(
                     onClick = {
-                        viewmodel.postFeed(
+                        if (feedData == null) viewmodel.postFeed(
                             message = message,
+                            isAnonymous = isAnonymous,
+                            isMarkdown = isMarkdown,
+                            imgUrl = imgUrl.value
+                        ) else viewmodel.editFeed(
+                            feedData.id, message = message,
                             isAnonymous = isAnonymous,
                             isMarkdown = isMarkdown,
                             imgUrl = imgUrl.value

@@ -70,11 +70,12 @@ fun FeedDetailLayout(
     onDeleteFeed: () -> Unit,
     onBack: () -> Unit,
     onToUserProfile: (uid: Int) -> Unit,
+    onToEdit: (FeedDetailData) -> Unit
 ) {
     val viewmodel: FeedDetailViewmodel = viewModel()
     val feedDetailData by viewmodel.feedDetailData.collectAsState()
     val uiState by viewmodel.feedDetailUiState.collectAsState()
-    val isAuthor by viewmodel.isAuthor.collectAsState()
+    // val isAuthor by viewmodel.isAuthor.collectAsState()
     val errorMSg by viewmodel.errorMsg.collectAsState()
     val isNoNetwork by viewmodel.isNoNetwork.collectAsState()
 
@@ -206,18 +207,32 @@ fun FeedDetailLayout(
                                 }
                             },
                         )
-                        if (isAuthor) DropdownMenuItem(
-                            text = {
-                                Text(
-                                    stringResource(R.string.delete_hint),
-                                    color = Color.Red
-                                )
-                            },
-                            onClick = {
-                                isShowDialog.value = true
-                                isExpanded.value = false
-                            },
-                        )
+                        if (feedDetailData.isAuthor == true) {
+                            DropdownMenuItem(
+                                text = {
+                                    Text(
+                                        stringResource(R.string.edit_post_hint),
+                                    )
+                                },
+                                onClick = {
+                                    isExpanded.value = false
+                                    onToEdit(feedDetailData)
+                                },
+                            )
+                            DropdownMenuItem(
+                                text = {
+                                    Text(
+                                        stringResource(R.string.delete_hint),
+                                        color = Color.Red
+                                    )
+                                },
+                                onClick = {
+                                    isShowDialog.value = true
+                                    isExpanded.value = false
+                                },
+                            )
+
+                        }
                     }
                 }
             )
@@ -302,7 +317,11 @@ private fun FeedUiLayout(
                 onLike = onClickLike,
                 onClickUserIcon = { onToUserProfile(feedDetailData.uid) }
             )
-            Text(stringResource(R.string.reply_hint), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(horizontal = 15.dp))
+            Text(
+                stringResource(R.string.reply_hint),
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.padding(horizontal = 15.dp)
+            )
             if (feedDetailData.reply?.isEmpty() == true) EmptyReplyComponent(onClick = onAddComment)
         }
 

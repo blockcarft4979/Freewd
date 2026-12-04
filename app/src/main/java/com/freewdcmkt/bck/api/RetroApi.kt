@@ -16,6 +16,7 @@ object RetroApi {
     object Post{
         const val GET_POSTS = "posts"
         const val UPLOAD_POST = "posts"
+        const val EDIT_POST = "posts/{id}"
         const val LIKE_POST = "posts/{id}/like"
         const val GET_POST_DETAILS = "posts/{id}"
         const val DELETE_POST = "posts/{id}"

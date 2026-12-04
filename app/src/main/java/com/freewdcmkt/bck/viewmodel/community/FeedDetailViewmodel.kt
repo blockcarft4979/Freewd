@@ -41,8 +41,8 @@ class FeedDetailViewmodel : ViewModel() {
     private val _feedDetailUiState = MutableStateFlow<FeedDetailUiState>(FeedDetailUiState.Loading)
     val feedDetailUiState: StateFlow<FeedDetailUiState> = _feedDetailUiState.asStateFlow()
 
-    private val _isAuthor = MutableStateFlow(false)
-    val isAuthor: StateFlow<Boolean> = _isAuthor.asStateFlow()
+//    private val _isAuthor = MutableStateFlow(false)
+//    val isAuthor: StateFlow<Boolean> = _isAuthor.asStateFlow()
 
     private val _errorMsg = MutableStateFlow("")
     val errorMsg: StateFlow<String> = _errorMsg.asStateFlow()
@@ -71,7 +71,7 @@ class FeedDetailViewmodel : ViewModel() {
                 is ApiResult.Success -> {
                     val data = result.data
                     if (data != null) {
-                        _isAuthor.value = data.canDelete
+                       // _isAuthor.value = data.canDelete
                         _feedDetailData.value = data
                         _feedDetailUiState.value = FeedDetailUiState.Success
                     } else {
@@ -211,7 +211,7 @@ class FeedDetailViewmodel : ViewModel() {
         if (result is ApiResult.Success) {
             result.data?.let {
                 _feedDetailData.value = it
-                _isAuthor.value = it.canDelete
+                //_isAuthor.value = it.canDelete
             }
         }
         // 静默失败就保住乐观数据，下次进页面自然会拉到
