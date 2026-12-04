@@ -21,8 +21,11 @@ android {
         applicationId = "com.freewdcmkt.bck"
         minSdk = 26
         targetSdk = 36
-        versionCode = 196
-        versionName = "3.15.1"
+        versionCode = 197
+        versionName = "3.15.2"
+        androidResources {
+            localeFilters += listOf("zh-rCN", "zh-rTW", "ja", "ko")
+        }
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     signingConfigs {
