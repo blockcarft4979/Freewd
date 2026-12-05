@@ -143,11 +143,17 @@
     <string name="setting_enable_dynamic_hint">动态取色</string>
     <string name="setting_theme_hint">主题</string>
     <!-- ========== 帖子详情操作失败提示 ========== -->
+    <string name="feed_markdown_hint">这是一则 Markdown 帖子</string>
     <string name="feed_edited">已编辑</string>
     <string name="add_comment_hint">似乎什么都没有，说点什么？</string>
     <string name="like_failed_hint">点赞状态更新失败</string>
     <string name="reply_failed_hint">评论发送失败</string>
     <string name="delete_feed_failed_hint">帖子删除失败</string>
     <string name="delete_reply_failed_hint">评论删除失败</string>
+    <string name="confirm_hint">确定</string>
     <string name="edit_post_hint">编辑</string>
+    <string name="help_hint">帮助</string>
+    <string name="downloading_hint">正在下载</string>
+    <string name="browser_download_confirm">确认下载吗？</string>
+    <string name="browser_download_confirm_content">我们无法确认此文件是否安全，请谨慎操作</string>
 </resources>

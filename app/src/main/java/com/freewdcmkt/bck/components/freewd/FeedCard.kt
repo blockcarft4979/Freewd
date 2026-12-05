@@ -116,8 +116,11 @@ fun FeedDetailCard(
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(4.dp)
-                ) { if (feed.edited == true) HintText(text = stringResource(R.string.feed_edited))
-                    DateText (feed.date) }
+                ) {
+                    if (feed.isMarkdown) HintText(text = stringResource(R.string.feed_markdown_hint))
+                    if (feed.edited == true) HintText(text = stringResource(R.string.feed_edited))
+                    DateText(feed.date)
+                }
 
                 Row(
                     verticalAlignment = Alignment.CenterVertically,

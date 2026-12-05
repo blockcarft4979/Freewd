@@ -4,14 +4,17 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -28,15 +31,15 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.freewdcmkt.bck.R
-import com.freewdcmkt.bck.api.RequestApi
+import com.freewdcmkt.bck.api.Link
 import com.freewdcmkt.bck.components.freewd.FreewdAgreementCheckBox
-import com.freewdcmkt.bck.components.freewd.FreewdCheckBox
 import com.freewdcmkt.bck.components.freewd.FreewdLoadingDialog
 import com.freewdcmkt.bck.components.freewd.FreewdTopComponent
 import com.freewdcmkt.bck.viewmodel.auth.RegisterUiState
@@ -45,13 +48,14 @@ import com.freewdcmkt.bck.viewmodel.auth.RegisterViewmodel
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RegisterLayout(
-    onToUserAgreement: (String) -> Unit,
+    onToBrowser: (String) -> Unit,
     viewmodel: RegisterViewmodel = viewModel()
 ) {
 
     val uiState by viewmodel.registerUiState.collectAsState()
     val countdown by viewmodel.countdown.collectAsState()
     val snackBarHostState = remember { SnackbarHostState() }
+    var menuExpanded by remember { mutableStateOf(false) }
 
     val unknownError = stringResource(R.string.unknown_error)
 
@@ -67,7 +71,31 @@ fun RegisterLayout(
 
     Scaffold(
         modifier = Modifier.imePadding(),
-        topBar = { TopAppBar({ Text(stringResource(R.string.register_hint)) }) },
+        topBar = {
+            TopAppBar({ Text(stringResource(R.string.register_hint)) }, actions = {
+                IconButton(
+                    onClick = { menuExpanded = true }
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.baseline_more_vert_24),
+                        contentDescription = stringResource(R.string.more_hint)
+                    )
+                }
+                DropdownMenu(
+                    expanded = menuExpanded,
+                    onDismissRequest = { menuExpanded = false }) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.help_hint)) },
+                        onClick = {
+                            onToBrowser(
+                                Link.DocumentsWeb.FAQ_URL
+                            )
+                            menuExpanded = false
+                        }
+                    )
+                }
+            })
+        },
         snackbarHost = { SnackbarHost(snackBarHostState) }) { innerPadding ->
         Column(modifier = Modifier.padding(innerPadding)) {
             RegisterUiLayout(
@@ -76,7 +104,7 @@ fun RegisterLayout(
                     viewmodel.register(account, password, code)
                 },
                 countdown = countdown,
-                onToUserAgreement = onToUserAgreement,
+                onToUserAgreement = onToBrowser,
             )
             when (uiState) {
                 is RegisterUiState.Loading -> FreewdLoadingDialog(stringResource(R.string.wait_hint))
@@ -145,7 +173,7 @@ private fun RegisterUiLayout(
                 onValueChange = { input ->
                     authCode = input.filter { it.isDigit() }.take(6)
                 },
-                placeholder = { Text(stringResource(R.string.auth_code)) },
+                label = { Text(stringResource(R.string.auth_code)) },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 maxLines = 1,
                 modifier = Modifier
@@ -169,7 +197,7 @@ private fun RegisterUiLayout(
         FreewdAgreementCheckBox(
 
             onUrlClick = {
-                onToUserAgreement(RequestApi.DocumentsWeb.AGREEMENT)
+                onToUserAgreement(Link.DocumentsWeb.AGREEMENT)
             },
             onCheckChanged = { isChecked = it },
             checked = isChecked

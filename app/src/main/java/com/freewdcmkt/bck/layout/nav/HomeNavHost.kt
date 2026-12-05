@@ -56,14 +56,13 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.freewdcmkt.bck.R
 import com.freewdcmkt.bck.api.userAvatarUrl
-import com.freewdcmkt.bck.components.freewd.FreewdModalBottomSheet
+import com.freewdcmkt.bck.components.freewd.FreewdBottomSheetDialog
+import com.freewdcmkt.bck.components.freewd.FreewdDialogContainer
 import com.freewdcmkt.bck.components.freewd.NotificationIcon
 import com.freewdcmkt.bck.components.freewd.UserCard
 import com.freewdcmkt.bck.data.common.UserInfoData
 import com.freewdcmkt.bck.layout.ui.community.FeedListHost
 import com.freewdcmkt.bck.layout.ui.user.Me
-import com.freewdcmkt.bck.util.TokenManager
-import com.freewdcmkt.bck.util.UserInfoManager
 import com.freewdcmkt.bck.viewmodel.community.FeedListViewmodel
 import com.freewdcmkt.bck.viewmodel.nav.HomeUiState
 import com.freewdcmkt.bck.viewmodel.nav.HomeViewmodel
@@ -221,16 +220,22 @@ fun HomeNavHost(
 
     if (homeUiState is HomeUiState.Finish && isShowNotification) {
         val notificationData = homeData.notification
-        FreewdModalBottomSheet(
-            onDismiss = { viewmodel.dismissNotification(null) },
-            onConfirm = {
-                viewmodel.dismissNotification(notificationData?.id ?: 0)
-            },
-            title = notificationData?.title ?: "",
-            msg = notificationData?.msg ?: "",
-            stringResource(R.string.cancel_hint),
-            stringResource(R.string.yes_hint)
-        )
+        FreewdBottomSheetDialog(onDismiss = { viewmodel.dismissNotification(null) }) { dismissRequset ->
+            FreewdDialogContainer.CommonHint(
+                onDismiss = {
+                    dismissRequset()
+                },
+                onConfirm = {
+                    dismissRequset()
+                    viewmodel.dismissNotification(notificationData?.id ?: 0)
+                },
+                title = notificationData?.title ?: "",
+                msg = notificationData?.msg ?: "",
+                cancelText = stringResource(R.string.cancel_hint),
+                confirmText = stringResource(R.string.yes_hint)
+            )
+        }
+
     }
 
 }

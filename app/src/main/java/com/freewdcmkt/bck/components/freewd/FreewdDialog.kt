@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -30,16 +29,20 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.freewdcmkt.bck.R
+import kotlinx.coroutines.launch
 
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
@@ -66,41 +69,110 @@ fun FreewdLoadingDialog(text: String) {
     }
 }
 
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun FreewdEditDialog(
-    modifier: Modifier = Modifier,
-    text: String = "",
+fun FreewdBottomSheetDialog(
     onDismiss: () -> Unit,
-    onConfirm: (String) -> Unit,
-    title: String,
-    maxLength: Int? = null,
-    maxLines: Int = 1,
-    hintMsg1: String?,
-    hintMsg2: String?
+    content: @Composable ColumnScope.(requestDismiss: () -> Unit) -> Unit,
 ) {
-    val textState = rememberSaveable(text, stateSaver = TextFieldValue.Saver) {
-        mutableStateOf(TextFieldValue(text = text, selection = TextRange(0, text.length)))
-    }
-    val focusRequester = remember { FocusRequester() }
-
     val sheetState = rememberBottomSheetState(
         initialValue = SheetValue.Hidden,
         enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)
     )
+    val scope = rememberCoroutineScope()
 
-
-    LaunchedEffect(Unit) { focusRequester.requestFocus() }
+    val requestDismiss: () -> Unit = {
+        if (sheetState.targetValue != SheetValue.Hidden) {
+            scope.launch { sheetState.hide() }.invokeOnCompletion {
+                if (!sheetState.isVisible) onDismiss()
+            }
+        }
+    }
 
     ModalBottomSheet(
+        // scrim 点击 / 返回键 / 拖动关闭：直接通知外部移除
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         contentWindowInsets = { WindowInsets.ime }
     ) {
+        Column(modifier = Modifier.padding(24.dp)) {
+            content(requestDismiss)
+        }
+    }
+}
+
+object FreewdDialogContainer {
+    @Composable
+    fun CommonHint(
+        modifier: Modifier = Modifier,
+        title: String,
+        msg: String,
+        cancelText: String?,
+        confirmText: String?,
+        onDismiss: () -> Unit,
+        onConfirm: () -> Unit
+    ) {
+        Column {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.headlineSmall,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            ContentText(msg)
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            Row(
+                horizontalArrangement = Arrangement.End,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                if (cancelText != null) {
+                    TextButton(
+                        onClick = onDismiss
+                    ) {
+                        Text(modifier = modifier, text = cancelText)
+                    }
+                }
+
+                Spacer(modifier = Modifier.width(8.dp))
+
+                if (confirmText != null) TextButton(
+                    onClick = onConfirm
+                ) {
+                    Text(
+                        modifier = modifier,
+                        text = confirmText
+                    )
+                }
+            }
+        }
+    }
+
+    @OptIn(ExperimentalMaterial3Api::class)
+    @Composable
+    fun EditContainer(
+        modifier: Modifier = Modifier,
+        text: String = "",
+        onDismiss: () -> Unit,
+        onConfirm: (String) -> Unit,
+        title: String,
+        maxLength: Int? = null,
+        maxLines: Int = 1,
+    ) {
+        val textState = rememberSaveable(text, stateSaver = TextFieldValue.Saver) {
+            mutableStateOf(TextFieldValue(text = text, selection = TextRange(0, text.length)))
+        }
+        val focusRequester = remember { FocusRequester() }
+
+        LaunchedEffect(Unit) { focusRequester.requestFocus() }
+
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(24.dp)
                 .verticalScroll(rememberScrollState())
         ) {
             Text(
@@ -114,11 +186,12 @@ fun FreewdEditDialog(
             TextField(
                 value = textState.value,
                 onValueChange = { newValue ->
-                    textState.value = if (maxLength == null || newValue.text.length <= maxLength) {
-                        newValue
-                    } else {
-                        newValue.copy(text = newValue.text.take(maxLength))
-                    }
+                    textState.value =
+                        if (maxLength == null || newValue.text.length <= maxLength) {
+                            newValue
+                        } else {
+                            newValue.copy(text = newValue.text.take(maxLength))
+                        }
                 },
                 maxLines = maxLines,
                 modifier = modifier
@@ -138,89 +211,15 @@ fun FreewdEditDialog(
                 horizontalArrangement = Arrangement.End,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                if (hintMsg1 != null) TextButton(onClick = onDismiss) { Text(hintMsg1) }
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel_hint)) }
 
                 Spacer(modifier = Modifier.width(8.dp))
 
-                if (hintMsg2 != null) TextButton(
+                TextButton(
                     onClick = { onConfirm(textState.value.text) },
                     enabled = textState.value.text.isNotBlank()
-                ) { Text(hintMsg2) }
+                ) { Text(stringResource(R.string.confirm_hint)) }
             }
         }
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun FreewdModalBottomSheet(
-    onDismiss: () -> Unit,
-    onConfirm: () -> Unit,
-    title: String,
-    msg: String,
-    cancelHint: String?,
-    confirmHint: String?
-) {
-
-    ModalBottomSheet(
-        onDismissRequest = onDismiss
-    ) {
-        Column(
-            modifier = Modifier.padding(24.dp)
-        ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.headlineSmall,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            ContentText(msg)
-
-            Spacer(modifier = Modifier.height(24.dp))
-
-            Row(
-                horizontalArrangement = Arrangement.End,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                if (cancelHint != null) {
-                    TextButton(
-                        onClick = onDismiss
-                    ) {
-                        Text(cancelHint)
-                    }
-                }
-
-                Spacer(modifier = Modifier.width(8.dp))
-
-                if (confirmHint != null) TextButton(
-                    onClick = onConfirm
-                ) {
-                    Text(
-                        text = confirmHint,
-                        color = Color.Red
-                    )
-                }
-            }
-        }
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun FreewdBottomSheetDialog(
-    onDismiss: () -> Unit,
-    content: @Composable ColumnScope.() -> Unit,
-    rowContent: @Composable RowScope.() -> Unit = {}
-) {
-    ModalBottomSheet(
-        onDismissRequest = onDismiss
-    ) {
-        Column(
-            modifier = Modifier.padding(24.dp),
-            content = content
-        )
-        Row(content = rowContent)
     }
 }

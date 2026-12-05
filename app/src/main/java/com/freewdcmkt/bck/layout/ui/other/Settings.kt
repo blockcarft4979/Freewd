@@ -20,6 +20,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.freewdcmkt.bck.R
+import com.freewdcmkt.bck.api.Link
 import com.freewdcmkt.bck.components.freewd.FreewdSwitch
 import com.freewdcmkt.bck.components.freewd.ItemCard
 import com.freewdcmkt.bck.components.ui.CommonItemCard
@@ -30,7 +31,7 @@ import com.freewdcmkt.bck.util.setPureBlackTheme
 import kotlinx.coroutines.launch
 
 @Composable
-fun Settings(onToAboutApp: () -> Unit) {
+fun Settings(onToAboutApp: () -> Unit,onToBrowser:(url: String)-> Unit) {
     val context = LocalContext.current
     val enabledDynamicColors by context.dynamicColorFlow().collectAsState(initial = false)
     val enabledPureBlackTheme by context.pureBlackTheme().collectAsState(initial = false)
@@ -71,8 +72,14 @@ fun Settings(onToAboutApp: () -> Unit) {
             )
             CommonItemCard() {
                 ItemCard(
+                    icon = R.drawable.about,
                     name = stringResource(R.string.about_app_hint),
                     onClick = onToAboutApp
+                )
+                ItemCard(
+                    icon = R.drawable.faq,
+                    name = stringResource(R.string.help_hint),
+                    onClick = { onToBrowser(Link.DocumentsWeb.FAQ_URL) }
                 )
             }
 

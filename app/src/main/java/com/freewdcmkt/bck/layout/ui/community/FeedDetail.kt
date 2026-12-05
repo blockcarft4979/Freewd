@@ -50,8 +50,9 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.freewdcmkt.bck.R
 import com.freewdcmkt.bck.api.Link.feedLink
 import com.freewdcmkt.bck.components.freewd.FeedDetailCard
+import com.freewdcmkt.bck.components.freewd.FreewdBottomSheetDialog
+import com.freewdcmkt.bck.components.freewd.FreewdDialogContainer
 import com.freewdcmkt.bck.components.freewd.FreewdLoadingDialog
-import com.freewdcmkt.bck.components.freewd.FreewdModalBottomSheet
 import com.freewdcmkt.bck.components.freewd.LoadingCard
 import com.freewdcmkt.bck.components.freewd.ReplyCard
 import com.freewdcmkt.bck.components.freewd.ReplyInputBar
@@ -130,38 +131,44 @@ fun FeedDetailLayout(
     }
 
     if (isShowDialog.value) {
-        FreewdModalBottomSheet(
-            onDismiss = { isShowDialog.value = false },
-            onConfirm = {
-                viewmodel.deleteFeed(id)
-                isShowDialog.value = false
-            },
-            title = stringResource(R.string.delete_post_title_hint),
-            msg = stringResource(R.string.delete_post_message_hint),
-            stringResource(R.string.no_hint),
-            stringResource(R.string.yes_hint)
-        )
+        FreewdBottomSheetDialog(onDismiss = { isShowDialog.value = false }) { dismissRequest ->
+            FreewdDialogContainer.CommonHint(
+                onDismiss = { dismissRequest() },
+                onConfirm = {
+                    viewmodel.deleteFeed(id)
+                    dismissRequest()
+                },
+                title = stringResource(R.string.delete_post_title_hint),
+                msg = stringResource(R.string.delete_post_message_hint),
+                cancelText = stringResource(R.string.no_hint),
+                confirmText = stringResource(R.string.yes_hint)
+            )
+        }
+
     }
 
     if (pendingDeleteRid.value != null) {
-        FreewdModalBottomSheet(
-            onDismiss = { pendingDeleteRid.value = null },
-            onConfirm = {
-                pendingDeleteRid.value?.let { rid ->
-                    deletingIds.add(rid)
-                    scope.launch {
-                        delay(320)
-                        viewmodel.deleteReply(id, rid)
-                        deletingIds.remove(rid)
+        FreewdBottomSheetDialog(onDismiss = { pendingDeleteRid.value = null }) { dismissRequest->
+            FreewdDialogContainer.CommonHint(
+                onDismiss = { dismissRequest() },
+                onConfirm = {
+                    pendingDeleteRid.value?.let { rid ->
+                        deletingIds.add(rid)
+                        scope.launch {
+                            delay(320)
+                            viewmodel.deleteReply(id, rid)
+                            deletingIds.remove(rid)
+                        }
                     }
-                }
-                pendingDeleteRid.value = null
-            },
-            title = stringResource(R.string.delete_comment_title_hint),
-            msg = stringResource(R.string.delete_comment_message_hint),
-            stringResource(R.string.no_hint),
-            stringResource(R.string.yes_hint)
-        )
+                    dismissRequest()
+                },
+                title = stringResource(R.string.delete_comment_title_hint),
+                msg = stringResource(R.string.delete_comment_message_hint),
+                cancelText = stringResource(R.string.no_hint),
+                confirmText = stringResource(R.string.yes_hint)
+            )
+        }
+
     }
 
     Scaffold(

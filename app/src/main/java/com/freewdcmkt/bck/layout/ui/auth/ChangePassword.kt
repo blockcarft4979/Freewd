@@ -165,7 +165,7 @@ fun ChangePasswordUi(
                 onValueChange = { input ->
                     code = input.filter { it.isDigit() }.take(6)
                 },
-                placeholder = { Text(stringResource(R.string.auth_code)) },
+                label = { Text(stringResource(R.string.auth_code)) },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 modifier = Modifier
                     .fillMaxWidth()

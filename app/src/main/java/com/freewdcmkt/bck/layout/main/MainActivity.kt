@@ -23,6 +23,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.navigation3.runtime.rememberNavBackStack
 import com.freewdcmkt.bck.data.screen.FeedDetailScreenData
 import com.freewdcmkt.bck.data.screen.HomeScreenData
+import com.freewdcmkt.bck.data.screen.LoginScreenData
 import com.freewdcmkt.bck.layout.nav.AuthLayout
 import com.freewdcmkt.bck.layout.nav.FreewdAppNavHost
 import com.freewdcmkt.bck.ui.theme.FreewdTheme

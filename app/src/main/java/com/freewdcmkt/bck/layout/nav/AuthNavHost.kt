@@ -94,7 +94,7 @@ fun AuthLayout(viewModel: LogInViewModel = viewModel()) {
                             )
                         }
                     },
-                    onToUserAgreement = { backStack.add(BrowserScreenData(it)) },
+                    onToBrowser = { backStack.add(BrowserScreenData(it)) },
                     onChangePassword = { backStack.add(ChangePasswordScreenData) },
                 )
             }
@@ -105,17 +105,11 @@ fun AuthLayout(viewModel: LogInViewModel = viewModel()) {
             }
             entry<RegisterScreenData> {
                 RegisterLayout(
-                    onToUserAgreement = { backStack.add(BrowserScreenData(it)) },
+                    onToBrowser = { backStack.add(BrowserScreenData(it)) },
                 )
             }
             entry<BrowserScreenData> { data ->
                 BrowserLayout(data.url, onBack = { backStack.removeLastOrNull() })
-            }
-            entry<DocumentScreenData> { aboutScreenData ->
-                Document(
-                    onBack = { backStack.removeLastOrNull() },
-                    aboutScreenData.url
-                )
             }
         },
     )

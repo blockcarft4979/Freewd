@@ -16,10 +16,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.withLink
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -107,59 +110,36 @@ fun FreewdAgreementCheckBox(
             onCheckedChange = onCheckChanged
         )
 
-        // 整段话作为一个 AnnotatedString，支持多语言顺序
         val agreementText = buildAnnotatedString {
             withStyle(SpanStyle(fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurface)) {
                 append(stringResource(R.string.agree_prefix))
             }
 
-            pushStringAnnotation(tag = "user_agreement", annotation = "")
-            withStyle(
-                SpanStyle(
-                    fontSize = 14.sp,
-                    color = MaterialTheme.colorScheme.primary,
-                    fontWeight = FontWeight.Bold,
-                    textDecoration = TextDecoration.Underline
+
+            withLink(
+                LinkAnnotation.Clickable(
+                    tag = "user_agreement",
+                    styles = TextLinkStyles(
+                        style = SpanStyle(
+                            fontSize = 14.sp,
+                            color = MaterialTheme.colorScheme.primary,
+                            fontWeight = FontWeight.Bold,
+                            textDecoration = TextDecoration.Underline
+                        )
+                    ),
+                    linkInteractionListener = {
+                        onUrlClick()
+                    }
                 )
             ) {
                 append(stringResource(R.string.agree_user_agreement_and_agree_privacy_policy))
             }
-            pop()
 
-//            withStyle(SpanStyle(fontSize = 14.sp,color = MaterialTheme.colorScheme.onSurface)) {
-//                append(stringResource(R.string.agree_middle))
-//            }
-//
-//            pushStringAnnotation(tag = "privacy_policy", annotation = "")
-//            withStyle(
-//                SpanStyle(
-//                    fontSize = 14.sp,
-//                    color = MaterialTheme.colorScheme.primary,
-//                    fontWeight = FontWeight.Bold,
-//                    textDecoration = TextDecoration.Underline
-//                )
-//            ) {
-//                append(stringResource(R.string.agree_privacy_policy))
-//            }
-//            pop()
         }
 
-        ClickableText(
+        Text(
             text = agreementText,
-            modifier = Modifier.fillMaxWidth(),
-            onClick = { offset ->
-                agreementText.getStringAnnotations(
-                    tag = "user_agreement",
-                    start = offset,
-                    end = offset
-                ).firstOrNull()?.let { onUrlClick() }
-
-                agreementText.getStringAnnotations(
-                    tag = "privacy_policy",
-                    start = offset,
-                    end = offset
-                ).firstOrNull()?.let { onUrlClick() }
-            }
+            modifier = Modifier.fillMaxWidth()
         )
     }
 }

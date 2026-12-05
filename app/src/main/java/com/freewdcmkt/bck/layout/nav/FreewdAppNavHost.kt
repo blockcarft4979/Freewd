@@ -173,7 +173,11 @@ fun FreewdAppNavHost(
             }
             entry<ChangePasswordScreenData> { ChangePasswordHost(onChangedPassword = { backStack.removeLastOrNull() }) }
             entry<AboutAppScreenData> { About() }
-            entry<SettingsScreenData> { Settings(onToAboutApp = { backStack.add(AboutAppScreenData) }) }
+            entry<SettingsScreenData> {
+                Settings(
+                    onToAboutApp = { backStack.add(AboutAppScreenData) },
+                    onToBrowser = { backStack.add(BrowserScreenData(it)) })
+            }
 
         }
     )

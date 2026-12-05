@@ -53,9 +53,9 @@ import com.freewdcmkt.bck.R
 import com.freewdcmkt.bck.api.userAvatarUrl
 import com.freewdcmkt.bck.components.freewd.ExpCard
 import com.freewdcmkt.bck.components.freewd.FeedCard
-import com.freewdcmkt.bck.components.freewd.FreewdEditDialog
+import com.freewdcmkt.bck.components.freewd.FreewdBottomSheetDialog
+import com.freewdcmkt.bck.components.freewd.FreewdDialogContainer
 import com.freewdcmkt.bck.components.freewd.FreewdLoadingDialog
-import com.freewdcmkt.bck.components.freewd.FreewdModalBottomSheet
 import com.freewdcmkt.bck.components.freewd.ItemCard
 import com.freewdcmkt.bck.components.freewd.LoadingCard
 import com.freewdcmkt.bck.components.freewd.UserCard
@@ -63,7 +63,6 @@ import com.freewdcmkt.bck.components.freewd.UserProfileHeader
 import com.freewdcmkt.bck.data.common.UserInfoData
 import com.freewdcmkt.bck.data.screen.UserProfileData
 import com.freewdcmkt.bck.util.TokenManager
-import com.freewdcmkt.bck.util.UserInfoManager
 import com.freewdcmkt.bck.viewmodel.user.MeViewModel
 import com.freewdcmkt.bck.viewmodel.user.UserProfileUiState
 import com.freewdcmkt.bck.viewmodel.user.UserProfileViewmodel
@@ -109,18 +108,7 @@ fun Me(
 
 
     val listState = rememberLazyListState()
-//    LaunchedEffect(Unit) {
-//        TokenManager.awaitInit()                       // 等真实值就位
-//        var lastToken = TokenManager.getToken()        // 现在拿到的就是"当前真实 token"
-//        TokenManager.tokenFlow.collect { token ->
-//            if (token == lastToken) return@collect     // 首次 replay 直接跳过
-//            lastToken = token
-//
-//            if (token.isNullOrBlank() && localUid > 0 ){
-//               profileVm.load(localUid,true)
-//            }
-//        }
-//    }
+
     LaunchedEffect(localUid) {
         if (localUid > 0) {
             // forceRefresh 兜底：即使 VM 还活着、loadedTargetUid 没被清，也一定能重新拉
@@ -317,48 +305,60 @@ private fun MeActionCards(
     val isShowDialog = rememberSaveable { mutableStateOf(false) }
     val isShowEditDialog = rememberSaveable { mutableStateOf(false) }
     val isShowEditBioDialog = rememberSaveable { mutableStateOf(false) }
+
     val scope = rememberCoroutineScope()
     val username by UserInfoData.username.collectAsState()
     val bio by UserInfoData.bio.collectAsState()
 
     if (isShowEditDialog.value) {
-        FreewdEditDialog(
-            text = username,
-            onDismiss = { isShowEditDialog.value = false },
-            onConfirm = { onConfirmUsername(it); isShowEditDialog.value = false },
-            title = stringResource(R.string.change_username_hint),
-            maxLength = 15,
-            hintMsg1 = stringResource(R.string.cancel_hint),
-            hintMsg2 = stringResource(R.string.yes_hint),
-        )
+        FreewdBottomSheetDialog(onDismiss = { isShowEditDialog.value = false }) { dismissRequest ->
+            FreewdDialogContainer.EditContainer(
+                onDismiss = { dismissRequest() },
+                text = username,
+                onConfirm = {
+                    onConfirmUsername(it)
+                    dismissRequest()
+                },
+                title = stringResource(R.string.change_username_hint),
+                maxLength = 15,
+            )
+        }
     }
     if (isShowEditBioDialog.value) {
-        FreewdEditDialog(
-            text = bio,
-            onDismiss = { isShowEditBioDialog.value = false },
-            onConfirm = { onConfirmBio(it); isShowEditBioDialog.value = false },
-            title = stringResource(R.string.user_edit_bio_hint),
-            maxLength = 200,
-            maxLines = 5,
-            hintMsg1 = stringResource(R.string.cancel_hint),
-            hintMsg2 = stringResource(R.string.yes_hint),
-        )
+        FreewdBottomSheetDialog(onDismiss = {
+            isShowEditBioDialog.value = false
+        }) { dismissRequest ->
+            FreewdDialogContainer.EditContainer(
+                text = bio,
+                onDismiss = { dismissRequest() },
+                onConfirm = {
+                    onConfirmBio(it)
+                    dismissRequest()
+                },
+                title = stringResource(R.string.user_edit_bio_hint),
+                maxLength = 200,
+                maxLines = 5
+            )
+        }
+
     }
     if (isShowDialog.value) {
-        FreewdModalBottomSheet(
-            onDismiss = { isShowDialog.value = false },
-            onConfirm = {
-                scope.launch {
-                    TokenManager.clearToken()
-//                    UserInfoManager.clearAllData()
-                }
-                isShowDialog.value = false
-            },
-            title = stringResource(R.string.logout_hint),
-            msg = stringResource(R.string.logout_account_hint),
-            cancelHint = stringResource(R.string.no_hint),
-            confirmHint = stringResource(R.string.yes_hint)
-        )
+        FreewdBottomSheetDialog(onDismiss = { isShowDialog.value = false }) { dismissRequest ->
+            FreewdDialogContainer.CommonHint(
+                onDismiss = { dismissRequest() },
+                onConfirm = {
+                    scope.launch {
+                        TokenManager.clearToken()
+                    }
+                    dismissRequest()
+                },
+                title = stringResource(R.string.logout_hint),
+                msg = stringResource(R.string.logout_account_hint),
+                cancelText = stringResource(R.string.no_hint),
+                confirmText = stringResource(R.string.yes_hint)
+            )
+        }
+
     }
 
     Spacer(Modifier.height(8.dp))
@@ -368,7 +368,9 @@ private fun MeActionCards(
                 icon = if (isChecked) R.drawable.calendarchecked else R.drawable.calendaruncheck,
                 name = if (isChecked) stringResource(R.string.checked_hint, checkInDays)
                 else stringResource(R.string.unchecked_hint),
-                onClick = { if (!isChecked) onCheckIn() },
+                onClick = {
+                    if (!isChecked) onCheckIn()
+                },
                 isShowArrow = false
             )
             ItemCard(

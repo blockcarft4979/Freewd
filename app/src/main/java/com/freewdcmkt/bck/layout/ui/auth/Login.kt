@@ -13,6 +13,10 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -31,6 +35,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -39,7 +44,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.freewdcmkt.bck.R
-import com.freewdcmkt.bck.api.RequestApi
+import com.freewdcmkt.bck.api.Link
 import com.freewdcmkt.bck.components.freewd.FreewdAgreementCheckBox
 import com.freewdcmkt.bck.components.freewd.FreewdLoadingDialog
 import com.freewdcmkt.bck.components.freewd.FreewdTopComponent
@@ -52,7 +57,7 @@ fun LoginLayout(
     onRegister: () -> Unit,
     onChangePassword: () -> Unit,
     onLogin: (account: String, password: String) -> Unit,
-    onToUserAgreement: (String) -> Unit,
+    onToBrowser: (String) -> Unit,
     viewModel: LogInViewModel = viewModel()
 ) {
     val uiState by viewModel.loginUiState.collectAsState()
@@ -62,6 +67,7 @@ fun LoginLayout(
     var account by rememberSaveable { mutableStateOf("") }
     var password by rememberSaveable { mutableStateOf("") }
     val userIcon = rememberSaveable() { mutableStateOf("") }
+    var menuExpanded by remember { mutableStateOf(false) }
     LaunchedEffect(uiState) {
         Log.d("LOGIN UI STATE", uiState.toString())
         (uiState as? LoginUiState.Error)?.let { error ->
@@ -80,7 +86,30 @@ fun LoginLayout(
     Scaffold(
         modifier = Modifier.imePadding(),
         topBar = {
-            TopAppBar(title = { Text(stringResource(R.string.login_login_btn)) })
+            TopAppBar(title = { Text(stringResource(R.string.login_login_btn)) }, actions = {
+                IconButton(
+                    onClick = { menuExpanded = true },
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.baseline_more_vert_24),
+                        contentDescription = stringResource(R.string.more_hint)
+                    )
+                }
+                DropdownMenu(
+                    expanded = menuExpanded,
+                    onDismissRequest = { menuExpanded = false }
+                ) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.help_hint)) },
+                        onClick = {
+                            onToBrowser(
+                                Link.DocumentsWeb.FAQ_URL
+                            )
+                            menuExpanded = false
+                        }
+                    )
+                }
+            })
         },
         snackbarHost = { SnackbarHost(snackBarHostState) }) { innerPadding ->
         Column(
@@ -130,12 +159,15 @@ fun LoginLayout(
             FreewdAgreementCheckBox(
 
                 onUrlClick = {
-                    onToUserAgreement(RequestApi.DocumentsWeb.AGREEMENT)
+                    onToBrowser(Link.DocumentsWeb.AGREEMENT)
                 },
                 onCheckChanged = { isChecked = it },
                 checked = isChecked
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
                 Button(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -158,7 +190,9 @@ fun LoginLayout(
                     onClick = onChangePassword,
                 ) {
                     Text(
-                        stringResource(R.string.forget_password_hint), fontSize = 12.sp, textAlign = TextAlign.Center
+                        stringResource(R.string.forget_password_hint),
+                        fontSize = 12.sp,
+                        textAlign = TextAlign.Center
                     )
                 }
 
