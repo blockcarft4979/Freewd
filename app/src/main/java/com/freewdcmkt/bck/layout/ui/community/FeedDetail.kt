@@ -76,7 +76,6 @@ fun FeedDetailLayout(
     val viewmodel: FeedDetailViewmodel = viewModel()
     val feedDetailData by viewmodel.feedDetailData.collectAsState()
     val uiState by viewmodel.feedDetailUiState.collectAsState()
-    // val isAuthor by viewmodel.isAuthor.collectAsState()
     val errorMSg by viewmodel.errorMsg.collectAsState()
     val isNoNetwork by viewmodel.isNoNetwork.collectAsState()
 
@@ -274,7 +273,7 @@ fun FeedDetailLayout(
 
                 is FeedDetailUiState.Error -> FreewdHint(
                     hint = if (isNoNetwork) stringResource(R.string.unknown_error) else errorMSg,
-                    icon = R.drawable.baseline_close_24
+                    icon = R.drawable.baseline_error_24
                 )
 
                 else -> {

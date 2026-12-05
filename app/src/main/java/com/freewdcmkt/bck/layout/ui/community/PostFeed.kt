@@ -12,6 +12,7 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -20,6 +21,7 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -45,6 +47,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
@@ -83,7 +86,7 @@ fun PostFeedLayout(
     val uiState by viewmodel.postFeedUiState.collectAsState()
     val qq by UserInfoData.account.collectAsState()
     val unknownError = stringResource(R.string.unknown_error)
-    val imgUrl = rememberSaveable { mutableStateOf("") }
+    val imgUrl = rememberSaveable { mutableStateOf(feedData?.img?:"") }
     val enabledMarkdownHint = stringResource(R.string.enabled_markdown_hint)
     val disabledMarkdownHint = stringResource(R.string.disabled_markdown_hint)
 
@@ -93,7 +96,7 @@ fun PostFeedLayout(
 
     var message by rememberSaveable { mutableStateOf(feedData?.msg ?: "") }
     var isMarkdown by rememberSaveable { mutableStateOf(feedData?.isMarkdown ?: false) }
-    var isAnonymous by rememberSaveable { mutableStateOf(false) }
+    var isAnonymous by rememberSaveable { mutableStateOf(feedData?.uid == 0) }
 
     LaunchedEffect(uiState) {
         (uiState as? PostFeedUiState.Error)?.let { error ->
@@ -134,10 +137,11 @@ fun PostFeedLayout(
                     .padding(horizontal = 15.dp, vertical = 8.dp)
                     .imePadding()
             ) {
-                if (feedData == null) FreewdSwitch(
+                FreewdSwitch(
                     stringResource(R.string.anonymous_post_hint),
                     checked = isAnonymous,
                     onCheckedChange = { isAnonymous = it },
+                    enabled = feedData == null,
                     modifier = Modifier.weight(1f, false)
                 )
                 Button(
@@ -177,6 +181,10 @@ fun PostFeedLayout(
                 isAnonymous = isAnonymous,
                 isMarkdown = isMarkdown,
                 onUploadImg = { imgFile -> viewmodel.uploadImg(imgFile) },
+                onDeleteImg = {
+                    imgUrl.value = ""
+                    viewmodel.resetUi()
+                },
                 isUploadedImg = isUploadingImg.value,
                 imgUrl = imgUrl.value,
                 onIsMarkdownChange = { newValue ->
@@ -212,6 +220,7 @@ fun PostFeedUiLayout(
     isAnonymous: Boolean,
     onUploadImg: (file: File) -> Unit,
     onIsMarkdownChange: (Boolean) -> Unit,
+    onDeleteImg: () -> Unit,
     isUploadedImg: Boolean,
     imgUrl: String?,
     qq: String,
@@ -275,7 +284,7 @@ fun PostFeedUiLayout(
                 )
                 if (!imgUrl.isNullOrEmpty()) {
                     Card(shape = RoundedCornerShape(16.dp)) {
-                        ImageCard(imgUrl)
+                        ImageCardWithDelete(imgUrl, onDeleteImg)
                     }
                 }
                 Text("${message.length} / 3000", color = Color.Gray, fontSize = 12.sp)
@@ -315,6 +324,36 @@ fun PostFeedUiLayout(
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun ImageCardWithDelete(
+    imgUrl: String,
+    onDeleteImg: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Box(
+        modifier = modifier.fillMaxWidth()
+    ) {
+        // 图片
+        ImageCard(imgUrl)
+
+        // 右上角删除按钮
+        IconButton(
+            onClick = onDeleteImg,
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .padding(4.dp)
+                .size(20.dp)
+                .background(MaterialTheme.colorScheme.primary.copy(0.8f))
+                .clip(CircleShape)
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.baseline_close_24),
+                contentDescription = stringResource(R.string.delete_hint),
+            )
         }
     }
 }
