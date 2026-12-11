@@ -152,11 +152,15 @@
     <string name="reply_failed_hint">Failed to send comment</string>
     <string name="delete_feed_failed_hint">Failed to delete post</string>
     <string name="delete_reply_failed_hint">Failed to delete comment</string>
+
     <!--=====通用提示===-->
     <string name="confirm_hint">Confirm</string>
     <string name="edit_post_hint">Edit</string>
     <string name="help_hint">Help</string>
     <string name="downloading_hint">Downloading</string>
+    <!--===发帖/编辑页提示===-->
+    <string name="post_feed_exit_title_hint">Do you want exit?</string>
+    <string name="post_feed_exit_content_hint">There is still content yet to be published. Are you sure you want to quit?</string>
     <!--====浏览器提示===-->
     <string name="browser_download_confirm">Comfirm the download?</string>
     <string name="browser_download_confirm_content">We cannot confirm whether this file is secure; please proceed with caution</string>

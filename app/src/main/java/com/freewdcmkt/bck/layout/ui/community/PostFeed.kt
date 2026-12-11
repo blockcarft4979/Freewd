@@ -1,6 +1,7 @@
 package com.freewdcmkt.bck.layout.ui.community
 
 import android.net.Uri
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
@@ -61,6 +62,8 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.freewdcmkt.bck.R
 import com.freewdcmkt.bck.api.userAvatarUrl
+import com.freewdcmkt.bck.components.freewd.FreewdBottomSheetDialog
+import com.freewdcmkt.bck.components.freewd.FreewdDialogContainer
 import com.freewdcmkt.bck.components.freewd.FreewdIcon
 import com.freewdcmkt.bck.components.freewd.FreewdLoadingDialog
 import com.freewdcmkt.bck.components.freewd.FreewdSwitch
@@ -86,7 +89,7 @@ fun PostFeedLayout(
     val uiState by viewmodel.postFeedUiState.collectAsState()
     val qq by UserInfoData.account.collectAsState()
     val unknownError = stringResource(R.string.unknown_error)
-    val imgUrl = rememberSaveable { mutableStateOf(feedData?.img?:"") }
+    val imgUrl = rememberSaveable { mutableStateOf(feedData?.img ?: "") }
     val enabledMarkdownHint = stringResource(R.string.enabled_markdown_hint)
     val disabledMarkdownHint = stringResource(R.string.disabled_markdown_hint)
 
@@ -109,7 +112,6 @@ fun PostFeedLayout(
             onUploaded()
         }
     }
-
     Scaffold(
         topBar = {
             TopAppBar(
@@ -196,6 +198,7 @@ fun PostFeedLayout(
                         )
                     }
                 },
+                onBack = onBack
             )
             when (uiState) {
                 is PostFeedUiState.ImageUploaded -> {
@@ -221,12 +224,14 @@ fun PostFeedUiLayout(
     onUploadImg: (file: File) -> Unit,
     onIsMarkdownChange: (Boolean) -> Unit,
     onDeleteImg: () -> Unit,
+    onBack: () -> Unit,
     isUploadedImg: Boolean,
     imgUrl: String?,
     qq: String,
     isMarkdown: Boolean,
 ) {
     val focusRequester = remember { FocusRequester() }
+    var isShowExitDialog by remember { mutableStateOf(false) }
 
     val context = LocalContext.current
     val imagePickerLauncher =
@@ -240,7 +245,19 @@ fun PostFeedUiLayout(
                 }
             }
         }
-
+    BackHandler(enabled = message.isNotBlank()) { isShowExitDialog = true }
+    if (isShowExitDialog) {
+        FreewdBottomSheetDialog(onDismiss = { isShowExitDialog = false }) { dismissRequset ->
+            FreewdDialogContainer.CommonHint(
+                onDismiss = { dismissRequset() },
+                title = stringResource(R.string.post_feed_exit_title_hint),
+                msg = stringResource(R.string.post_feed_exit_content_hint),
+                cancelText = stringResource(R.string.cancel_hint),
+                confirmText = stringResource(R.string.yes_hint),
+                onConfirm = { onBack() },
+            )
+        }
+    }
     LaunchedEffect(Unit) {
         focusRequester.requestFocus()
     }

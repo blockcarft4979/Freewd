@@ -144,12 +144,22 @@
     <string name="no_internet_hint">無網路連線，請檢查你的網路設定。</string>
     <string name="data_error_hint">資料解析失敗，請重試。</string>
     <!-- ========== 貼文詳情操作失敗提示 ========== -->
+    <string name="feed_markdown_hint">這是 Markdown 貼文</string>
     <string name="feed_edited">已編輯</string>
     <string name="add_comment_hint">這裡還沒有任何內容。想說點什麼嗎？</string>
     <string name="like_failed_hint">按讚狀態更新失敗</string>
     <string name="reply_failed_hint">留言傳送失敗</string>
     <string name="delete_feed_failed_hint">貼文刪除失敗</string>
     <string name="delete_reply_failed_hint">留言刪除失敗</string>
+    <string name="confirm_hint">確認</string>
     <string name="edit_post_hint">編輯</string>
+    <string name="help_hint">說明</string>
+    <string name="downloading_hint">下載中</string>
+    <!--===發文/編輯頁面提示===-->
+    <string name="post_feed_exit_title_hint">確定要離開嗎？</string>
+    <string name="post_feed_exit_content_hint">還有內容尚未發布。您確定要離開嗎？</string>
+    <!--====瀏覽器提示===-->
+    <string name="browser_download_confirm">確定要下載嗎？</string>
+    <string name="browser_download_confirm_content">我們無法確認此檔案是否安全，請謹慎操作</string>
 
 </resources>

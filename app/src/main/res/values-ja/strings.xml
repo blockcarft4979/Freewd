@@ -144,6 +144,7 @@
     <string name="user_no_bio_hint">このユーザーは怠け者で、何も書いていません</string>
     <string name="setting_enable_dynamic_hint">ダイナミックカラー</string>
     <!-- ========== Feed 詳細の操作失敗 ========== -->
+    <string name="feed_markdown_hint">これはMarkdown投稿です</string>
     <string name="feed_edited">編集済み</string>
     <string name="add_comment_hint">まだ何もありません。何かコメントしてみませんか？</string>
     <string name="like_failed_hint">いいねの更新に失敗しました</string>
@@ -151,4 +152,14 @@
     <string name="delete_feed_failed_hint">投稿の削除に失敗しました</string>
     <string name="delete_reply_failed_hint">コメントの削除に失敗しました</string>
     <string name="edit_post_hint">編集</string>
+    <string name="confirm_hint">確認</string>
+
+    <string name="help_hint">ヘルプ</string>
+    <string name="downloading_hint">ダウンロード中</string>
+    <!--===投稿/編集ページのヒント===-->
+    <string name="post_feed_exit_title_hint">終了しますか？</string>
+    <string name="post_feed_exit_content_hint">まだ公開されていないコンテンツがあります。本当に終了してもよろしいですか？</string>
+    <!--====ブラウザのヒント===-->
+    <string name="browser_download_confirm">ダウンロードしますか？</string>
+    <string name="browser_download_confirm_content">このファイルが安全かどうか確認できません。慎重に進めてください</string>
 </resources>

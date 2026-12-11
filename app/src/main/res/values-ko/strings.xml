@@ -143,6 +143,7 @@
     <string name="no_internet_hint">인터넷에 연결되어 있지 않습니다. 네트워크 설정을 확인해 주세요.</string>
     <string name="data_error_hint">데이터를 구문 분석하지 못했습니다. 다시 시도해 주세요.</string>
     <!-- ========== 피드 상세 작업 실패 ========== -->
+    <string name="feed_markdown_hint">Markdown 게시물입니다</string>
     <string name="feed_edited">수정됨</string>
     <string name="add_comment_hint">아직 아무것도 없습니다. 한마디 남겨보시겠어요?</string>
     <string name="like_failed_hint">좋아요 상태를 업데이트하지 못했습니다</string>
@@ -150,4 +151,13 @@
     <string name="delete_feed_failed_hint">게시물을 삭제하지 못했습니다</string>
     <string name="delete_reply_failed_hint">댓글을 삭제하지 못했습니다</string>
     <string name="edit_post_hint">편집</string>
+    <string name="confirm_hint">확인</string>
+    <string name="help_hint">도움말</string>
+    <string name="downloading_hint">다운로드 중</string>
+    <!--===게시/편집 페이지 힌트===-->
+    <string name="post_feed_exit_title_hint">종료하시겠습니까?</string>
+    <string name="post_feed_exit_content_hint">아직 게시되지 않은 콘텐츠가 있습니다. 정말 종료하시겠습니까?</string>
+    <!--====브라우저 힌트===-->
+    <string name="browser_download_confirm">다운로드하시겠습니까?</string>
+    <string name="browser_download_confirm_content">이 파일이 안전한지 확인할 수 없습니다. 신중하게 진행해 주세요</string>
 </resources>

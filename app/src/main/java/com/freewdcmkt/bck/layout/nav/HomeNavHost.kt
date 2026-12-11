@@ -1,12 +1,17 @@
 package com.freewdcmkt.bck.layout.nav
 
 import android.app.Application
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Card
 import androidx.compose.material3.DismissibleDrawerSheet
 import androidx.compose.material3.DismissibleNavigationDrawer
 import androidx.compose.material3.DrawerValue
@@ -40,6 +45,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -59,7 +65,7 @@ import com.freewdcmkt.bck.api.userAvatarUrl
 import com.freewdcmkt.bck.components.freewd.FreewdBottomSheetDialog
 import com.freewdcmkt.bck.components.freewd.FreewdDialogContainer
 import com.freewdcmkt.bck.components.freewd.NotificationIcon
-import com.freewdcmkt.bck.components.freewd.UserCard
+import com.freewdcmkt.bck.components.freewd.UserIcon
 import com.freewdcmkt.bck.data.common.UserInfoData
 import com.freewdcmkt.bck.layout.ui.community.FeedListHost
 import com.freewdcmkt.bck.layout.ui.user.Me
@@ -107,24 +113,6 @@ fun HomeNavHost(
 
     val unknownError = stringResource(R.string.unknown_error)
 
-    // HomeNavHost.kt
-//    LaunchedEffect(Unit) {
-//
-//        TokenManager.awaitInit()
-//        var lastToken = TokenManager.getToken()
-//        TokenManager.tokenFlow.collect { token ->
-//            if (token == lastToken) return@collect
-//            lastToken = token
-//
-//            if (!token.isNullOrBlank()) {
-//                // 登录 / 换号 / refresh：拉数据
-//                viewmodel.verifyToken()
-//                viewmodel.fetchData(true)
-//                feedListViewmodel.fetchData(true)
-//            }
-//        }
-//    }
-
     LaunchedEffect(isShowNoNetwork) {
         if (isShowNoNetwork) {
             val result = snackBarHostState.showSnackbar(
@@ -137,7 +125,10 @@ fun HomeNavHost(
             }
         }
     }
-
+    //检测侧滑抽屉是否打开，若打开后返回将关闭抽屉再退出app
+    BackHandler(enabled = drawerState.isOpen) {
+        scope.launch { drawerState.close() }
+    }
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
@@ -167,28 +158,33 @@ fun HomeNavHost(
                 TopAppBar(
                     scrollBehavior = scrollBehavior,
                     title = {
-                        UserCard(
-                            userAvatarUrl(qq),
-                            username,
-                            uid.toString(),
-                            onClick = { scope.launch { drawerState.open() } })
-                    },
-                    actions = {
-                        IconButton(onClick = {
-                            onToSearch()
-                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                        }) {
+                        Card(
+                            shape = RoundedCornerShape(32.dp),
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(32.dp))
+                                .clickable(onClick = {
+                                    onToSearch()
+                                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                })
+
+                                .fillMaxWidth()
+                        ) {
                             Icon(
                                 painter = painterResource(R.drawable.baseline_search_24),
-                                contentDescription = stringResource(R.string.search_hint)
+                                contentDescription = null
                             )
                         }
+                    },
+                    actions = {
                         IconButton(onClick = {
                             onToNotification()
                             haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                         }) {
                             NotificationIcon(unreadCount)
                         }
+                        UserIcon(
+                            userAvatarUrl(qq),
+                            onClick = { scope.launch { drawerState.open() } })
                     },
                     colors = TopAppBarDefaults.topAppBarColors(
                         containerColor = Color.Transparent,
