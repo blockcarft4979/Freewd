@@ -1,5 +1,6 @@
 package com.freewdcmkt.bck.viewmodel.user
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.freewdcmkt.bck.data.common.UserInfoData
@@ -33,6 +34,7 @@ class NotificationViewmodel : ViewModel() {
                     isLoaded = true
                     UserInfoData.clearUnreadCount()
                     _uiStates.value = NotificationUiStates.Finish(result.data?.list ?: emptyList())
+                    Log.d("NotificationViewModel", (result.data?.list?:emptyList()).toString())
                 }
 
                 is ApiResult.Error -> {

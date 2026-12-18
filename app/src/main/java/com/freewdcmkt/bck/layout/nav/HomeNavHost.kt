@@ -61,7 +61,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.freewdcmkt.bck.R
-import com.freewdcmkt.bck.api.userAvatarUrl
+import com.freewdcmkt.bck.api.AvatarUrl
 import com.freewdcmkt.bck.components.freewd.FreewdBottomSheetDialog
 import com.freewdcmkt.bck.components.freewd.FreewdDialogContainer
 import com.freewdcmkt.bck.components.freewd.NotificationIcon
@@ -94,8 +94,6 @@ fun HomeNavHost(
             initializer { HomeViewmodel(context.applicationContext as Application) }
         }
     )
-    val username by UserInfoData.username.collectAsState()
-    val qq by UserInfoData.account.collectAsState()
     val uid by UserInfoData.uid.collectAsState()
     val unreadCount by UserInfoData.unreadNotificationCount.collectAsState()
     val isShowNotification by viewmodel.isShowNotification.collectAsState()
@@ -169,10 +167,13 @@ fun HomeNavHost(
 
                                 .fillMaxWidth()
                         ) {
-                            Icon(
-                                painter = painterResource(R.drawable.baseline_search_24),
-                                contentDescription = null
-                            )
+                            IconButton(onClick = onToSearch) {
+                                Icon(
+                                    painter = painterResource(R.drawable.baseline_search_24),
+                                    contentDescription = null
+                                )
+                            }
+
                         }
                     },
                     actions = {
@@ -183,7 +184,7 @@ fun HomeNavHost(
                             NotificationIcon(unreadCount)
                         }
                         UserIcon(
-                            userAvatarUrl(qq),
+                            AvatarUrl.userAvatarUrl(uid),
                             onClick = { scope.launch { drawerState.open() } })
                     },
                     colors = TopAppBarDefaults.topAppBarColors(

@@ -15,4 +15,14 @@ object Link {
     }
 }
 
-fun userAvatarUrl(qq: String): String = "https://q.qlogo.cn/headimg_dl?dst_uin=$qq&spec=640"
+object AvatarUrl {
+    private const val AVATAR_API = "https://app.freewd.top/api/v2/avatar.php"
+
+    /** 按 uid 生成头像地址（接口未返回 avatar 时的兜底）。 */
+    fun userAvatarUrl(uid: Int, size: Int = 100): String =
+        "$AVATAR_API?uid=$uid&s=$size"
+
+    /** 仅用于登录/注册页输入 QQ 时的头像预览；接口数据统一使用 avatar 字段。 */
+    fun qqAvatarUrl(qq: String, size: Int = 100): String =
+        "$AVATAR_API?qq=$qq&s=$size"
+}

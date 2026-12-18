@@ -142,12 +142,7 @@ private fun NotificationUi(
                 key = { it.id }
             ) { data ->
                 NotificationCard(
-                    id = data.id,
-                    qq = data.fromQq,
-                    username = data.fromUsername,
-                    date = data.createdAt,
-                    type = data.type,
-                    msg = data.preview,
+                   notificationData = data,
                     onClick = { onToFeedDetail(data.type, data.feedId) }
                 )
             }

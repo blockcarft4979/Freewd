@@ -119,7 +119,7 @@ fun FreewdAppNavHost(
             entry<SearchScreen> {
                 SearchLayout(
                     onToFeedDetail = { id -> backStack.add(FeedDetailScreenData(id)) },
-                    onToUserProfile = { qq -> backStack.add(UserProfileScreen(qq)) },
+                    onToUserProfile = { uid -> backStack.add(UserProfileScreen(uid)) },
                     onBack = { backStack.removeLastOrNull() }
                 )
             }

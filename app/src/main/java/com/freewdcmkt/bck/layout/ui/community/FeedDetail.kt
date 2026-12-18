@@ -89,7 +89,7 @@ fun FeedDetailLayout(
     val isExpanded = remember { mutableStateOf(false) }
     val isShowDialog = rememberSaveable { mutableStateOf(false) }
     val focusRequester = remember { FocusRequester() }
-    val replyQq = rememberSaveable { mutableStateOf("") }
+    val replyTarget = rememberSaveable { mutableStateOf("") }
     val replyUsername = rememberSaveable { mutableStateOf("") }
     val isSendingReply by viewmodel.isSendingReply.collectAsState()
     val context = LocalContext.current
@@ -252,10 +252,10 @@ fun FeedDetailLayout(
                         viewmodel.replyFeed(
                             id = id,
                             content = text,
-                            replyQq = replyQq.value.ifEmpty { null },
+                            replyTarget = replyTarget.value.ifEmpty { null },
                         )
                         // 重置回复目标，输入栏占位回到楼主
-                        replyQq.value = ""
+                        replyTarget.value = ""
                         replyUsername.value = feedDetailData.username
                         focusRequester.requestFocus()
                     },
@@ -286,9 +286,9 @@ fun FeedDetailLayout(
                                 feedDetailData.isLiked
                             )
                         },
-                        onReplyUser = { qq, username ->
+                        onReplyUser = { target, username ->
                             focusRequester.requestFocus()
-                            replyQq.value = qq
+                            replyTarget.value = target
                             replyUsername.value = username
                         },
                         onDeleteReply = { pendingDeleteRid.value = it },

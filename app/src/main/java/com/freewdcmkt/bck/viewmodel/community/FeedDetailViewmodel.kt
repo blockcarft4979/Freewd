@@ -5,6 +5,7 @@ import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.freewdcmkt.bck.R
+import com.freewdcmkt.bck.api.AvatarUrl
 import com.freewdcmkt.bck.data.common.UserInfoData
 import com.freewdcmkt.bck.data.screen.FeedDetailData
 import com.freewdcmkt.bck.data.screen.FeedReplyData
@@ -28,7 +29,6 @@ class FeedDetailViewmodel : ViewModel() {
 
     private val _feedDetailData = MutableStateFlow(
         FeedDetailData(
-            qq = "",
             username = "",
             date = "",
             likeCount = 0,
@@ -154,17 +154,17 @@ class FeedDetailViewmodel : ViewModel() {
 
     /**
      * 发评论：乐观插入 → 成功静默刷新 → 失败回滚 + snackbar
-     * 注意：FeedReplyData 没有 replyQq/replyUsername/isPending 字段，
+     * 注意：FeedReplyData 没有 replyTarget/replyUsername/isPending 字段，
      *      楼内回复的展示交给后端返回，临时项按普通评论显示。
      */
-    fun replyFeed(id: Int, content: String, replyQq: String? = null) {
+    fun replyFeed(id: Int, content: String, replyTarget: String? = null) {
         if (content.isBlank()) return
         if (_isSendingReply.value) return
 
         _isSendingReply.value = true
 
         viewModelScope.launch {
-            val body = ReplyFeedData(content, replyQq)
+            val body = ReplyFeedData(content, replyTarget)
             when (safeApiCall { RetroV2Client.apiService.replyPost(id, body) }) {
                 is ApiResult.Success -> {
                     // ✅ 成功后乐观插入：本地立刻可见，不闪 Loading
@@ -173,7 +173,7 @@ class FeedDetailViewmodel : ViewModel() {
                         commentId = tempIdSeq--,   // 临时负数 id，下次刷新会被真实 id 替换
                         date = formatTime(getSystemDate("yyyy-MM-dd HH:mm:ss")),
                         msg = content,
-                        qq = UserInfoData.account.value,
+                        avatar = AvatarUrl.userAvatarUrl(UserInfoData.uid.value),
                         canDelete = true,
                         username = UserInfoData.username.value,
                     )

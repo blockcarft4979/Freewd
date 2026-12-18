@@ -61,7 +61,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.freewdcmkt.bck.R
-import com.freewdcmkt.bck.api.userAvatarUrl
+import com.freewdcmkt.bck.api.AvatarUrl
 import com.freewdcmkt.bck.components.freewd.FreewdBottomSheetDialog
 import com.freewdcmkt.bck.components.freewd.FreewdDialogContainer
 import com.freewdcmkt.bck.components.freewd.FreewdIcon
@@ -87,7 +87,7 @@ fun PostFeedLayout(
 ) {
     val haptic = LocalHapticFeedback.current
     val uiState by viewmodel.postFeedUiState.collectAsState()
-    val qq by UserInfoData.account.collectAsState()
+    val uid by UserInfoData.uid.collectAsState()
     val unknownError = stringResource(R.string.unknown_error)
     val imgUrl = rememberSaveable { mutableStateOf(feedData?.img ?: "") }
     val enabledMarkdownHint = stringResource(R.string.enabled_markdown_hint)
@@ -177,7 +177,7 @@ fun PostFeedLayout(
                 .fillMaxSize()
         ) {
             PostFeedUiLayout(
-                qq = qq,
+                avatar = AvatarUrl.userAvatarUrl(uid),
                 message = message,
                 onMessageChange = { message = it },
                 isAnonymous = isAnonymous,
@@ -227,7 +227,7 @@ fun PostFeedUiLayout(
     onBack: () -> Unit,
     isUploadedImg: Boolean,
     imgUrl: String?,
-    qq: String,
+    avatar: String,
     isMarkdown: Boolean,
 ) {
     val focusRequester = remember { FocusRequester() }
@@ -287,7 +287,7 @@ fun PostFeedUiLayout(
                             ))
                 },
             ) { anonymous ->
-                if (anonymous) FreewdIcon() else UserIcon(userAvatarUrl(qq))
+                if (anonymous) FreewdIcon() else UserIcon(avatar)
             }
 
             Column {

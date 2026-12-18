@@ -21,7 +21,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.freewdcmkt.bck.R
-import com.freewdcmkt.bck.api.userAvatarUrl
+import com.freewdcmkt.bck.api.AvatarUrl
 import com.freewdcmkt.bck.data.screen.UserProfileData
 
 @Composable
@@ -50,7 +50,9 @@ fun UserProfileHeader(data: UserProfileData) {
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                UserIcon(url = userAvatarUrl(data.qq))
+                UserIcon(
+                    url = data.avatar.ifBlank { AvatarUrl.userAvatarUrl(data.uid) }
+                )
 
                 Spacer(modifier = Modifier.size(12.dp))
 

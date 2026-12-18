@@ -22,11 +22,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.rememberAsyncImagePainter
 import com.freewdcmkt.bck.R
-import com.freewdcmkt.bck.api.userAvatarUrl
 
 @Composable
 fun FreewdTopComponent(
-    qq: String = "",
+    avatar: String = "",
 ) {
     Column(
         modifier = Modifier
@@ -35,7 +34,7 @@ fun FreewdTopComponent(
 //        verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        if (qq.isEmpty()) {
+        if (avatar.isEmpty()) {
             Icon(
                 modifier = Modifier
                     .size(50.dp)
@@ -48,7 +47,7 @@ fun FreewdTopComponent(
                 modifier = Modifier
                     .clip(CircleShape)
                     .size(50.dp),
-                painter = rememberAsyncImagePainter(userAvatarUrl(qq)),
+                painter = rememberAsyncImagePainter(avatar),
                 contentDescription = null
             )
         }

@@ -3,6 +3,7 @@ package com.freewdcmkt.bck.viewmodel.user
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.freewdcmkt.bck.api.AvatarUrl
 import com.freewdcmkt.bck.data.common.UserInfoData
 import com.freewdcmkt.bck.data.screen.PostsData
 import com.freewdcmkt.bck.data.screen.UserProfileData
@@ -22,7 +23,7 @@ import kotlinx.coroutines.launch
  * - TA 的帖子：GET /search?uid={uid}（只传 uid 不传 q = 该用户全部帖子，按时间倒序）
  *
  * 全链路以 [uid] 为主键：与 qq 解耦，避免 QQ 作为业务标识导致的越权/枚举风险。
- * 匿名帖子由后端统一输出 uid = 0、qq = "0"，前端据此短路跳转即可。
+ * 头像是接口返回的 avatar 字段；字段缺失时按 uid 兜底生成。
  */
 class UserProfileViewmodel : ViewModel() {
 
@@ -83,7 +84,7 @@ class UserProfileViewmodel : ViewModel() {
                     }
                     _profile.value = data
                     _uiState.value = UserProfileUiState.Success
-                    if (data.qq == UserInfoData.account.value) {
+                    if (data.uid == UserInfoData.uid.value) {
                         UserInfoManager.initUserProfile(data)
                     }
                     loadPosts(targetUid = uid, page = 1, isAppend = false)
@@ -106,7 +107,7 @@ class UserProfileViewmodel : ViewModel() {
     private fun buildLocalFallbackProfile() = UserProfileData(
         uid = UserInfoData.uid.value,
         username = UserInfoData.username.value,
-        qq = UserInfoData.account.value,
+        avatar = AvatarUrl.userAvatarUrl(UserInfoData.uid.value),
         bio = UserInfoData.bio.value,
         xp = UserInfoData.exp.value,
     )
@@ -170,7 +171,7 @@ class UserProfileViewmodel : ViewModel() {
     /**
      * 本地无感更新数据（用于签到、改名等已通过其他接口完成的操作）
      *
-     * 用 uid 判定归属：匿名帖 uid = 0，不会被误改；且与 qq 的字符串比较解耦。
+     * 用 uid 判定归属：匿名帖 uid = 0，不会被误改；不再依赖 qq。
      */
     fun updateLocalProfile(newUsername: String, newExp: Int, newBio: String) {
         val myUid = _profile.value?.uid ?: 0

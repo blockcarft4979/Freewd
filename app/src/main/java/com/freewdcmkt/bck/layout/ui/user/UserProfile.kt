@@ -47,7 +47,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.freewdcmkt.bck.R
-import com.freewdcmkt.bck.api.userAvatarUrl
+import com.freewdcmkt.bck.api.AvatarUrl
 import com.freewdcmkt.bck.components.freewd.FeedCard
 import com.freewdcmkt.bck.components.freewd.ExpCard
 import com.freewdcmkt.bck.components.freewd.LoadingCard
@@ -148,7 +148,9 @@ fun UserProfileLayout(
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 UserCard(
-                                    userAvatarUrl(currentProfile.qq),
+                                    currentProfile.avatar.ifBlank {
+                                        AvatarUrl.userAvatarUrl(currentProfile.uid)
+                                    },
                                     username = currentProfile.username,
                                     uid = currentProfile.uid.toString()
                                 )

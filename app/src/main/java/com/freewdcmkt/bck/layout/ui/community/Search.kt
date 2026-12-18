@@ -50,7 +50,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.freewdcmkt.bck.R
-import com.freewdcmkt.bck.api.userAvatarUrl
+import com.freewdcmkt.bck.api.AvatarUrl
 import com.freewdcmkt.bck.components.freewd.FeedCard
 import com.freewdcmkt.bck.components.freewd.FreewdSearchBar
 import com.freewdcmkt.bck.components.freewd.LoadingCard
@@ -317,7 +317,10 @@ private fun UserResultCard(user: SearchUserData, onClick: () -> Unit) {
             modifier = Modifier.padding(12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            UserIcon(url = userAvatarUrl(user.qq), size = 44.dp)
+            UserIcon(
+                url = user.avatar.ifBlank { AvatarUrl.userAvatarUrl(user.uid) },
+                size = 44.dp
+            )
 
             Spacer(modifier = Modifier.width(10.dp))
 

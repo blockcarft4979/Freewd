@@ -70,7 +70,7 @@
     <string name="notification_hint">Notifications</string>
     <string name="no_notifications_hint">No notifications</string>
     <string name="clear_all_notifications_hint">Clear all</string>
-    <string name="like_feed_hint">Liked your post</string>
+    <string name="like_feed_hint">%1$d of people liked your post</string>
     <string name="reply_feed_hint">Replied to your post: %s</string>
     <string name="unsupported_notification_hint">Unsupported type. Please update your app.</string>
 

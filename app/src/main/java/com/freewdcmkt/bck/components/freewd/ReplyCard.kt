@@ -19,7 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
-import com.freewdcmkt.bck.api.userAvatarUrl
+import com.freewdcmkt.bck.api.AvatarUrl
 import com.freewdcmkt.bck.data.screen.FeedReplyData
 
 
@@ -78,15 +78,15 @@ fun ReplyCard(
                 transformOrigin = TransformOrigin(0.5f, 0.5f)
             }
             .combinedClickable(
-                onClick = { if (!isDeleting) onReplyUser(replyData.qq, replyData.username) },
+                onClick = { if (!isDeleting) onReplyUser(replyData.uid.toString(), replyData.username) },
                 onLongClick = { if (!isDeleting) onLongClick() }
             ),
         shape = RoundedCornerShape(10.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
     ) {
         Row(modifier = Modifier.padding(10.dp)) {
-            if (replyData.qq == "0") FreewdIcon() else SmallUserIcon(
-                userAvatarUrl(replyData.qq),
+            SmallUserIcon(
+                replyData.avatar.ifBlank { AvatarUrl.userAvatarUrl(replyData.uid) },
                 onClick = { onToUserProfile(replyData.uid) })
             Column(
                 modifier = Modifier.padding(start = 8.dp),

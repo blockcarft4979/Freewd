@@ -2,6 +2,7 @@ package com.freewdcmkt.bck.data.screen
 
 import androidx.annotation.Keep
 import androidx.navigation3.runtime.NavKey
+import com.freewdcmkt.bck.api.AvatarUrl
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -14,11 +15,11 @@ data class FeedDetailScreenData(
 @Serializable
 data class FeedDetailData(
     val id: Int = 0,
-    val uid: Int=0,
+    val uid: Int = 0,
     val isError: Boolean? = false,
     val title: String? = null,
     val msg: String? = null,
-    val qq: String = "",
+    val avatar: String = AvatarUrl.userAvatarUrl(0),
     val username: String = "",
     val date: String = "",
     val likeCount: Int = 0,
@@ -32,11 +33,11 @@ data class FeedDetailData(
 
 @Serializable
 data class FeedReplyData(
-    val uid: Int=0,
+    val uid: Int = 0,
     val commentId: Int,
     val date: String,
     val msg: String,
-    val qq: String,
+    val avatar: String = "",
     val canDelete: Boolean,
     val username: String
 )

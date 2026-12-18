@@ -38,6 +38,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.freewdcmkt.bck.R
+import com.freewdcmkt.bck.api.AvatarUrl
 import com.freewdcmkt.bck.api.Link
 import com.freewdcmkt.bck.components.freewd.FreewdAgreementCheckBox
 import com.freewdcmkt.bck.components.freewd.FreewdLoadingDialog
@@ -128,7 +129,7 @@ private fun RegisterUiLayout(
     var authCode by rememberSaveable { mutableStateOf("") }
     val userIcon = rememberSaveable() { mutableStateOf("") }
     LaunchedEffect(account) {
-        userIcon.value = account
+        userIcon.value = if (account.isBlank()) "" else AvatarUrl.qqAvatarUrl(account)
     }
     Column(
         modifier = Modifier

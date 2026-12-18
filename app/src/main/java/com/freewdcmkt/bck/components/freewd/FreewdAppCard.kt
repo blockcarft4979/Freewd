@@ -26,18 +26,16 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil3.compose.rememberAsyncImagePainter
 import com.freewdcmkt.bck.R
-import com.freewdcmkt.bck.api.userAvatarUrl
+import com.freewdcmkt.bck.data.screen.NotificationData
 
 @Composable
 fun NotificationCard(
-    id: Int,
-    qq: String,
-    username: String,
-    date: String,
-    type: Int,
-    msg: String? = null,
+    notificationData: NotificationData,
     onClick: () -> Unit
 ) {
+    val type = notificationData.type
+    val msg = notificationData.preview
+    val avatarUrl = notificationData.avatarUrl
     Card(shape = RoundedCornerShape(16.dp), modifier = Modifier.padding(vertical = 4.dp)) {
         Row(
             modifier = Modifier
@@ -50,15 +48,14 @@ fun NotificationCard(
                     .size(40.dp)
                     .clip(CircleShape)
             ) {
-                if (type != 3) Image(
+                if (type != 3 && avatarUrl.isNotBlank()) Image(
                     painter = rememberAsyncImagePainter(
-                        model = userAvatarUrl(qq),
+                        model = avatarUrl,
                     ),
                     contentDescription = null,
                     modifier = Modifier.fillMaxSize(),
                     contentScale = ContentScale.Crop
-                )
-                if (type == 3) Icon(
+                ) else Icon(
                     painterResource(R.mipmap.ic_launcher_monochrome),
                     contentDescription = null
                 )
@@ -72,13 +69,13 @@ fun NotificationCard(
                 Column(
                     verticalArrangement = Arrangement.Center
                 ) {
-                    UsernameText(username)
-                    DateText(date)
+                    UsernameText(notificationData.fromUsername)
+                    DateText(notificationData.createdAt)
                 }
 
                 when (type) {
                     1 -> {
-                        ContentText(stringResource(R.string.like_feed_hint))
+                        notificationData.mergedCount?.let { ContentText(stringResource(R.string.like_feed_hint,it)) }
                     }
 
                     2 if msg != null -> {
@@ -102,14 +99,4 @@ fun NotificationCard(
         }
     }
 
-}
-
-@Composable
-@Preview
-private fun Show() {
-    NotificationCard(
-        1, "", "HDUHDU", "2026-08-13 00:12:10",
-        type = 3,
-        msg = "nfngnfiodg",
-    ) { }
 }

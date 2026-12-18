@@ -11,7 +11,7 @@ data class UserProfileScreen(val uid: Int) : NavKey
 data object UserCenterScreen : NavKey
 
 /**
- * GET /users/{qq} 的返回（用户资料）。
+ * GET /users/{uid} 的返回（用户资料）。
  *
  * 服务端字段是 snake_case（joined_at / post_count / total_likes / check_in_days /
  * last_checkin_date），JsonParser 配了 SnakeCase 命名策略，所以属性用驼峰即可。
@@ -19,7 +19,7 @@ data object UserCenterScreen : NavKey
 @Serializable
 data class UserProfileData(
     val uid: Int = 0,
-    val qq: String = "",
+    val avatar: String = "",
     val username: String = "",
     val bio: String,
     val xp: Int = 0,

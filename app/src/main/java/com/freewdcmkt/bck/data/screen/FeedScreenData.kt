@@ -17,13 +17,11 @@ data class PostsData(
     val uid: Int=0,
     val title: String? = null,
     val msg: String? = null,
-    val id: Int,
-    val username: String,
-    val qq: String,
+    val id: Int = 0,
+    val username: String = "",
+    val avatar: String = "",
     val date: String,
-    @SerialName("like_count")
     val likeCount: Int = 0,
-    @SerialName("is_liked")
     val isLiked: Boolean = false,
     val img: String? = null
 )

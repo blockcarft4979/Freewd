@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.freewdcmkt.bck.R
+import com.freewdcmkt.bck.api.AvatarUrl
 import com.freewdcmkt.bck.api.Link
 import com.freewdcmkt.bck.components.freewd.FreewdAgreementCheckBox
 import com.freewdcmkt.bck.components.freewd.FreewdLoadingDialog
@@ -80,7 +81,7 @@ fun LoginLayout(
     }
 
     LaunchedEffect(account) {
-        userIcon.value = account
+        userIcon.value = if (account.isBlank()) "" else AvatarUrl.qqAvatarUrl(account)
     }
 
     Scaffold(

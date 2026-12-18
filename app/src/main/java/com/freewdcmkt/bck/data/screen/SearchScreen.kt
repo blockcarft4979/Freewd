@@ -26,7 +26,7 @@ data class SearchUsersData(
 @Serializable
 data class SearchUserData(
     val uid: Int,
-    val qq: String,
+    val avatar: String = "",
     val username: String,
     val xp: Int = 0,
     val postCount: Int = 0,

@@ -20,7 +20,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.freewdcmkt.bck.R
-import com.freewdcmkt.bck.api.userAvatarUrl
+import com.freewdcmkt.bck.api.AvatarUrl
 import com.freewdcmkt.bck.data.screen.FeedDetailData
 import com.freewdcmkt.bck.data.screen.PostsData
 
@@ -46,8 +46,8 @@ fun FeedCard(
                 .padding(10.dp),
             verticalAlignment = Alignment.Top
         ) {
-            if (feed.qq == "0") FreewdIcon() else UserIcon(
-                userAvatarUrl(feed.qq),
+            UserIcon(
+                feed.avatar.ifBlank { AvatarUrl.userAvatarUrl(feed.uid) },
                 onClick = onClickUserIcon
             )
 
@@ -104,8 +104,8 @@ fun FeedDetailCard(
                 .padding(10.dp),
             verticalAlignment = Alignment.Top
         ) {
-            if (feed.qq == "0") FreewdIcon() else UserIcon(
-                userAvatarUrl(feed.qq),
+            UserIcon(
+                feed.avatar.ifBlank { AvatarUrl.userAvatarUrl(feed.uid) },
                 onClick = onClickUserIcon
             )
             Spacer(modifier = Modifier.width(8.dp))

@@ -50,7 +50,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.freewdcmkt.bck.R
-import com.freewdcmkt.bck.api.userAvatarUrl
+import com.freewdcmkt.bck.api.AvatarUrl
 import com.freewdcmkt.bck.components.freewd.ExpCard
 import com.freewdcmkt.bck.components.freewd.FeedCard
 import com.freewdcmkt.bck.components.freewd.FreewdBottomSheetDialog
@@ -82,7 +82,6 @@ fun Me(
     val localUsername by UserInfoData.username.collectAsState()
     val localBio by UserInfoData.bio.collectAsState()
     val localExp by UserInfoData.exp.collectAsState()
-    val localQq by UserInfoData.account.collectAsState()
 
     val isShowChenInDialog by viewmodel.isShowChenInDialog.collectAsState()
     val isChecked by UserInfoData.isChecked.collectAsState()
@@ -128,20 +127,19 @@ fun Me(
         }
     }
 
-    val localProfile = remember(localUid, localUsername, localBio, localQq, localExp) {
+    val localProfile = remember(localUid, localUsername, localBio, localExp) {
         UserProfileData(
             uid = localUid,
             username = localUsername,
-            qq = localQq,
+            avatar = AvatarUrl.userAvatarUrl(localUid),
             bio = localBio,
             xp = localExp,
         )
     }
     val displayProfile =
-        remember(networkProfile, localProfile, localUsername, localBio, localQq, localExp) {
+        remember(networkProfile, localProfile, localUsername, localBio, localExp) {
             networkProfile?.copy(
                 username = localUsername,
-                qq = localQq,
                 bio = localBio,
                 xp = localExp,
             ) ?: localProfile
@@ -181,7 +179,9 @@ fun Me(
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 UserCard(
-                                    userAvatarUrl(displayProfile.qq),
+                                    displayProfile.avatar.ifBlank {
+                                        AvatarUrl.userAvatarUrl(displayProfile.uid)
+                                    },
                                     username = displayProfile.username,
                                     uid = displayProfile.uid.toString()
                                 )

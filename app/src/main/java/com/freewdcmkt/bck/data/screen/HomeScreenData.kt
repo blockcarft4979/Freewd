@@ -35,6 +35,6 @@ data class LikeResult(
 data class VerifyTokenData(
     val username: String,
     val unreadCount: Int = 0,
-    val qq: String? = null
+    val avatar: String? = null
 )
 
