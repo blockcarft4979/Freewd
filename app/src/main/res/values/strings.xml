@@ -157,6 +157,7 @@
     <string name="confirm_hint">Confirm</string>
     <string name="edit_post_hint">Edit</string>
     <string name="help_hint">Help</string>
+    <string name="comments_hint">Comments</string>
     <string name="downloading_hint">Downloading</string>
     <!--===发帖/编辑页提示===-->
     <string name="post_feed_exit_title_hint">Do you want exit?</string>

@@ -21,10 +21,10 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.navigation3.runtime.rememberNavBackStack
+import com.freewdcmkt.bck.data.screen.AuthScreenData
+import com.freewdcmkt.bck.data.screen.EmptyScreenData
 import com.freewdcmkt.bck.data.screen.FeedDetailScreenData
 import com.freewdcmkt.bck.data.screen.HomeScreenData
-import com.freewdcmkt.bck.data.screen.LoginScreenData
-import com.freewdcmkt.bck.layout.nav.AuthLayout
 import com.freewdcmkt.bck.layout.nav.FreewdAppNavHost
 import com.freewdcmkt.bck.ui.theme.FreewdTheme
 import com.freewdcmkt.bck.util.dynamicColorFlow
@@ -94,8 +94,7 @@ fun MainLayout(
     )
 
     val loginState by viewmodel.loginState.collectAsState()
-    val backStack = rememberNavBackStack(HomeScreenData)
-
+    val backStack = rememberNavBackStack(EmptyScreenData)
     val pendingDeepLink = remember { mutableStateOf<Int?>(null) }
 
     // 1. 解析 URL → pendingDeepLink（保持原样）
@@ -114,14 +113,36 @@ fun MainLayout(
         onDeepLinkConsumed()
     }
 
-    // 2. 消费 pendingDeepLink（只在 LoggedIn 状态）
-    LaunchedEffect(pendingDeepLink.value, loginState) {
+    // 2. ✅ 登录态变化时才重建 backStack（不再每次重组执行）
+    LaunchedEffect(loginState) {
+        Log.d("LOGIN STATE", "state = $loginState, stack = ${backStack.toList()}")
+        when (loginState) {
+            is LoginState.Loading -> Unit
+            is LoginState.LoggedIn -> {
+                if (backStack.lastOrNull() !is HomeScreenData) {
+                    backStack.clear()
+                    backStack.add(HomeScreenData)
+                }
+            }
+            is LoginState.LoggedOut -> {
+                if (backStack.lastOrNull() !is AuthScreenData) {
+                    backStack.clear()
+                    backStack.add(AuthScreenData)
+                }
+            }
+        }
+    }
+
+    // 3. 深链接：等堆栈就绪（lastOrNull 是 Home）后再消费
+    val currentTop = backStack.lastOrNull()
+    LaunchedEffect(pendingDeepLink.value, loginState, currentTop) {
         if (loginState !is LoginState.LoggedIn) return@LaunchedEffect
+        if (currentTop !is HomeScreenData) return@LaunchedEffect
+
         val id = pendingDeepLink.value ?: return@LaunchedEffect
         pendingDeepLink.value = null
 
         val target = FeedDetailScreenData(id)
-
         if (backStack.lastOrNull() == target) return@LaunchedEffect
 
         val existingIndex = backStack.indexOfLast { it == target }
@@ -131,24 +152,8 @@ fun MainLayout(
             }
             return@LaunchedEffect
         }
-
         backStack.add(target)
     }
 
-    when (loginState) {
-        is LoginState.Loading -> {}
-
-        is LoginState.LoggedIn -> {
-            // 旧的 LaunchedEffect 删掉，只保留渲染
-            FreewdAppNavHost(backStack = backStack)
-        }
-
-        is LoginState.LoggedOut -> {
-            LaunchedEffect(Unit) {
-                if (backStack.isNotEmpty()) backStack.clear()
-                backStack.add(HomeScreenData)
-            }
-            AuthLayout()
-        }
-    }
+    FreewdAppNavHost(backStack = backStack)
 }

@@ -53,6 +53,7 @@ import com.freewdcmkt.bck.components.freewd.FeedDetailCard
 import com.freewdcmkt.bck.components.freewd.FreewdBottomSheetDialog
 import com.freewdcmkt.bck.components.freewd.FreewdDialogContainer
 import com.freewdcmkt.bck.components.freewd.FreewdLoadingDialog
+import com.freewdcmkt.bck.components.freewd.ItemHintText
 import com.freewdcmkt.bck.components.freewd.LoadingCard
 import com.freewdcmkt.bck.components.freewd.ReplyCard
 import com.freewdcmkt.bck.components.freewd.ReplyInputBar
@@ -323,11 +324,7 @@ private fun FeedUiLayout(
                 onLike = onClickLike,
                 onClickUserIcon = { onToUserProfile(feedDetailData.uid) }
             )
-            Text(
-                stringResource(R.string.reply_hint),
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.padding(horizontal = 15.dp)
-            )
+            ItemHintText(text = stringResource(R.string.comments_hint))
             if (feedDetailData.reply?.isEmpty() == true) EmptyReplyComponent(onClick = onAddComment)
         }
 

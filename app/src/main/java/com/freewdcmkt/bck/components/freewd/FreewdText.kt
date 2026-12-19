@@ -5,15 +5,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -35,13 +31,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import coil3.compose.SubcomposeAsyncImage
-import coil3.compose.SubcomposeAsyncImageContent
 import com.freewdcmkt.bck.R
 import com.freewdcmkt.bck.api.Link
-import com.freewdcmkt.bck.components.freewd.LoadingCard
 import com.freewdcmkt.bck.util.time.formatTime
-import com.google.android.material.loadingindicator.LoadingIndicator
 import com.mikepenz.markdown.coil3.Coil3ImageTransformerImpl
 import com.mikepenz.markdown.compose.components.markdownComponents
 import com.mikepenz.markdown.m3.Markdown
@@ -133,8 +125,9 @@ fun LevelText(text: String) {
         )
     }
 }
+
 @Composable
-fun HintText(modifier: Modifier = Modifier, text: String){
+fun HintText(modifier: Modifier = Modifier, text: String) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -159,6 +152,7 @@ fun HintText(modifier: Modifier = Modifier, text: String){
         )
     }
 }
+
 @Composable
 fun UidText(text: String) {
     Row(
@@ -259,9 +253,11 @@ fun ContentMarkdown(text: String) {
                     rowNode.children.any { it.type == GFMTokenTypes.CELL }
                 }
 
-                Column(modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 8.dp)) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 8.dp)
+                ) {
                     rows.forEachIndexed { index, rowNode ->
                         val isHeader = (index == 0)
                         val headerBgColor = MaterialTheme.colorScheme.surfaceVariant
@@ -276,9 +272,11 @@ fun ContentMarkdown(text: String) {
                         ) {
                             rowNode.children.forEach { cell ->
                                 if (cell.type == GFMTokenTypes.CELL) {
-                                    Box(modifier = Modifier
-                                        .weight(1f)
-                                        .padding(horizontal = 4.dp)) {
+                                    Box(
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .padding(horizontal = 4.dp)
+                                    ) {
                                         MarkdownTableBasicText(
                                             content = tableData.content,
                                             cell = cell,
@@ -323,5 +321,21 @@ fun MarkdownTableBasicText(
         style = style,
         maxLines = maxLines,
         overflow = overflow,
+    )
+}
+
+@Composable
+fun ItemHintText(
+    modifier: Modifier = Modifier,
+    text: String
+) {
+    Text(
+        text = text,
+        fontSize = 13.sp,
+        fontWeight = FontWeight.SemiBold,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = modifier.padding(
+            start = 20.dp, end = 20.dp, top = 14.dp, bottom = 2.dp
+        )
     )
 }

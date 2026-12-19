@@ -21,14 +21,17 @@ import androidx.compose.ui.unit.dp
 import com.freewdcmkt.bck.R
 
 @Composable
-fun FreewdHint(icon: Int? = null, hint: String) {
+fun FreewdHint(modifier: Modifier = Modifier,icon: Int? = null, hint: String) {
     Box(
         contentAlignment = Alignment.Center,
-        modifier = Modifier
+        modifier = modifier
             .fillMaxSize()
             .padding(horizontal = 15.dp)
     ) {
-        Column(verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
             if (icon != null) Icon(
                 painter = painterResource(icon),
                 null,
@@ -38,13 +41,4 @@ fun FreewdHint(icon: Int? = null, hint: String) {
             Text(hint, textAlign = TextAlign.Center)
         }
     }
-}
-
-@Composable
-@Preview(showBackground = true)
-private fun Show() {
-    FreewdHint(
-        R.drawable.baseline_notifications_none_24,
-        stringResource(R.string.notification_hint)
-    )
 }

@@ -78,6 +78,10 @@ interface V2ApiService {
     @POST(RetroApi.User.CHECK_IN)
     suspend fun checkIn(): Response<ApiResponse<CheckInData>>
 
+    /** GET /users/me —— 当前登录用户资料（用于补全本地丢失的用户信息） */
+    @GET(RetroApi.User.ME)
+    suspend fun getMe(): Response<ApiResponse<UserProfileData>>
+
     /** GET /users/{uid} —— 用户资料（用户主页），路径参数为 uid */
     @GET("users/{uid}")
     suspend fun getUserProfile(@Path("uid") uid: Int): Response<ApiResponse<UserProfileData>>

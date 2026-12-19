@@ -32,29 +32,26 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.freewdcmkt.bck.R
 import com.freewdcmkt.bck.api.AvatarUrl
-import com.freewdcmkt.bck.components.freewd.FeedCard
 import com.freewdcmkt.bck.components.freewd.ExpCard
+import com.freewdcmkt.bck.components.freewd.FeedCard
+import com.freewdcmkt.bck.components.freewd.ItemHintText
 import com.freewdcmkt.bck.components.freewd.LoadingCard
 import com.freewdcmkt.bck.components.freewd.UserCard
 import com.freewdcmkt.bck.components.freewd.UserProfileHeader
 import com.freewdcmkt.bck.components.ui.FreewdHint
-import com.freewdcmkt.bck.components.ui.PreviewImgUi
 import com.freewdcmkt.bck.data.common.UserInfoData
 import com.freewdcmkt.bck.viewmodel.user.UserProfileUiState
 import com.freewdcmkt.bck.viewmodel.user.UserProfileViewmodel
@@ -183,7 +180,7 @@ fun UserProfileLayout(
         ) {
             PullToRefreshBox(
                 isRefreshing = uiState is UserProfileUiState.Loading,
-                onRefresh = { viewmodel.load(uid,true) },
+                onRefresh = { viewmodel.load(uid, true) },
             ) {
                 when (uiState) {
 
@@ -197,6 +194,7 @@ fun UserProfileLayout(
                             .verticalScroll(rememberScrollState())
                     ) {
                         FreewdHint(
+                            modifier = Modifier.weight(1f),
                             icon = R.drawable.baseline_error_24,
                             hint = (uiState as UserProfileUiState.Error).message
                                 ?: stringResource(R.string.unknown_error)
@@ -222,20 +220,7 @@ fun UserProfileLayout(
                             )
                         }
                         item {
-                            Text(
-                                text = stringResource(
-                                    if (isSelfCenter) R.string.user_my_posts_hint else R.string.user_posts_section_hint
-                                ),
-                                fontSize = 13.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(
-                                    start = 20.dp,
-                                    end = 20.dp,
-                                    top = if (isSelfCenter) 14.dp else 6.dp,
-                                    bottom = 2.dp
-                                )
-                            )
+                            ItemHintText(text = stringResource(if (isSelfCenter) R.string.user_my_posts_hint else R.string.user_posts_section_hint))
                         }
                         if (isLoadingPosts) {
                             item {
@@ -283,11 +268,6 @@ fun UserProfileLayout(
                     }
                 }
             }
-
-
-            //PreviewImgUi(url = imgUrl ?: "", onDismiss = { imgUrl = null })
         }
     }
 }
-
-/** 顶部资料卡（用户主页 / 个人中心共用） */

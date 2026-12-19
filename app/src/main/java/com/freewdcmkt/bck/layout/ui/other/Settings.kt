@@ -4,13 +4,12 @@ import android.os.Build
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
@@ -31,12 +30,16 @@ import com.freewdcmkt.bck.util.setPureBlackTheme
 import kotlinx.coroutines.launch
 
 @Composable
-fun Settings(onToAboutApp: () -> Unit,onToBrowser:(url: String)-> Unit) {
+fun Settings(onToAboutApp: () -> Unit, onToBrowser: (url: String) -> Unit) {
     val context = LocalContext.current
     val enabledDynamicColors by context.dynamicColorFlow().collectAsState(initial = false)
     val enabledPureBlackTheme by context.pureBlackTheme().collectAsState(initial = false)
     val scope = rememberCoroutineScope()
     val dynamicColorSupported = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+
+//    LaunchedEffect(Unit) {
+//        onToBrowser("https://bbs.freewd.top/")
+//    }
 
     Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.settings_hint)) }) }) { innerPadding ->
         Column(

@@ -58,13 +58,14 @@ object TokenManager {
     }
 
     suspend fun saveToken(token: String) {
-        _tokenFlow.value = token
+        // 先落盘再更新内存流：避免 token 变化触发切页后，写入协程被取消导致 token 丢失
         dataStore.edit { it[TOKEN] = token }
+        _tokenFlow.value = token
     }
 
     suspend fun clearToken() {
-        _tokenFlow.value = null
         dataStore.edit { it.remove(TOKEN) }
+        _tokenFlow.value = null
     }
 
     fun invalidateIfMatches(expected: String?) {

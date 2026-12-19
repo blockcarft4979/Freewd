@@ -80,14 +80,18 @@ object UserInfoManager {
     fun getLastCheckInDate() = dataStore.getValueFlow(CHECK_IN_DATE, "")
 
     suspend fun initUserInfo(data: LoginData, qq: String) {
-        TokenManager.saveToken(data.token)
+        // 必须先写完用户信息，最后再保存 token：
+        // tokenFlow 一旦更新就会切到主页并销毁登录页 ViewModel，
+        // 放在最后可以避免协程被取消、登录标记/uid 没来得及写入。
         saveUsername(data.username)
         saveUid(data.uid)
         saveLogin(isLogin = true)
         saveUserAccount(qq = qq)
+        TokenManager.saveToken(data.token)
     }
 
     suspend fun initUserProfile(data:UserProfileData){
+        saveUid(data.uid)
         saveUsername(data.username)
         saveUserBio(data.bio)
         saveLastCheckInDate(data.lastCheckinDate)

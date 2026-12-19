@@ -1,7 +1,12 @@
 package com.freewdcmkt.bck.components.freewd
 
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,6 +21,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearWavyProgressIndicator
@@ -32,6 +38,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -42,7 +50,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.SubcomposeAsyncImage
 import com.freewdcmkt.bck.R
+import com.freewdcmkt.bck.api.AvatarUrl
 import com.freewdcmkt.bck.components.ui.PreviewImgUi
+import com.freewdcmkt.bck.data.screen.FeedReplyData
 
 @Composable
 fun ItemCard(
@@ -226,6 +236,87 @@ fun ExpCard(exp: Int) {
                     "$exp/${maxExp.toInt()}",
                     fontSize = 12.sp
                 )
+            }
+        }
+    }
+}
+
+@Composable
+fun ReplyCard(
+    modifier: Modifier = Modifier,
+    replyData: FeedReplyData,
+    isDeleting: Boolean,
+    onReplyUser: (String, String) -> Unit,
+    onLongClick: () -> Unit,
+    onToUserProfile: (uid: Int) -> Unit
+) {
+    // 缩放
+    val scale by animateFloatAsState(
+        targetValue = if (isDeleting) 0.6f else 1f,
+        animationSpec = tween(durationMillis = 300, easing = FastOutSlowInEasing),
+        label = "scale"
+    )
+    // 透明度
+    val alpha by animateFloatAsState(
+        targetValue = if (isDeleting) 0f else 1f,
+        animationSpec = tween(durationMillis = 300),
+        label = "alpha"
+    )
+    // 旋转（轻微歪斜，像被打飞）
+    val rotation by animateFloatAsState(
+        targetValue = if (isDeleting) -12f else 0f,
+        animationSpec = tween(durationMillis = 300, easing = FastOutSlowInEasing),
+        label = "rotation"
+    )
+    // 向下坠落
+    val offsetY by animateFloatAsState(
+        targetValue = if (isDeleting) 40f else 0f,
+        animationSpec = tween(durationMillis = 300, easing = FastOutSlowInEasing),
+        label = "offsetY"
+    )
+    // 水平方向轻微晃动（模拟碎裂方向）
+    val offsetX by animateFloatAsState(
+        targetValue = if (isDeleting) -20f else 0f,
+        animationSpec = tween(durationMillis = 300, easing = LinearOutSlowInEasing),
+        label = "offsetX"
+    )
+
+    Card(
+        modifier = modifier
+            .padding(horizontal = 12.dp, vertical = 4.dp)
+            .fillMaxWidth()
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+                this.alpha = alpha
+                rotationZ = rotation
+                translationX = offsetX
+                translationY = offsetY
+                // 让缩放围绕卡片中心
+                transformOrigin = TransformOrigin(0.5f, 0.5f)
+            }
+            .combinedClickable(
+                onClick = {
+                    if (!isDeleting) onReplyUser(
+                        replyData.uid.toString(),
+                        replyData.username
+                    )
+                },
+                onLongClick = { if (!isDeleting) onLongClick() }
+            ),
+        shape = RoundedCornerShape(16.dp),
+    ) {
+        Row(modifier = Modifier.padding(10.dp)) {
+            SmallUserIcon(
+                replyData.avatar.ifBlank { AvatarUrl.userAvatarUrl(replyData.uid) },
+                onClick = { onToUserProfile(replyData.uid) })
+            Column(
+                modifier = Modifier.padding(start = 8.dp),
+                verticalArrangement = Arrangement.Top
+            ) {
+                UsernameText(replyData.username)
+                DateText(replyData.date)
+                ContentText(replyData.msg)
             }
         }
     }

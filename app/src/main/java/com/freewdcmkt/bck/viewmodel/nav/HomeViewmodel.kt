@@ -11,8 +11,10 @@ import com.freewdcmkt.bck.util.JsonParser
 import com.freewdcmkt.bck.util.JsonParser.json
 import com.freewdcmkt.bck.util.TokenManager
 import com.freewdcmkt.bck.util.UserInfoManager
+import com.freewdcmkt.bck.util.network.ApiResult
 import com.freewdcmkt.bck.util.network.CommunityClient
 import com.freewdcmkt.bck.util.network.RetroV2Client
+import com.freewdcmkt.bck.util.network.safeApiCall
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -97,16 +99,35 @@ class HomeViewmodel(application: Application) : AndroidViewModel(application) {
                     val result = data.data
                     UserInfoData.updateUnreadCount(result.unreadCount)
                     UserInfoManager.saveUsername(result.username)
-                } else {
-                    // token 无效 / 已过期（服务端 401）：清掉本地登录态
+                    restoreUserInfoIfNeeded()
+                } else if (response.code() == 401) {
+                    // 只有明确的鉴权失败才清登录态；网络抖动 / 5xx 不能把用户踢回登录页
                     TokenManager.clearToken()
                     UserInfoManager.clearAllData()
                     _homeUiState.value = HomeUiState.Error(null)
+                } else {
+                    Log.d(
+                        "HOME VIEWMODEL",
+                        "verify failed: code=${response.code()}, success=${data?.isSuccess}"
+                    )
                 }
             } catch (e: Exception) {
                 Log.d("HOME VIEWMODEL", e.message.toString())
                 e.printStackTrace()
             }
+        }
+    }
+
+    /**
+     * token 有效但本地用户信息不完整（例如旧版本登录时被取消，uid 没来得及写入）时，
+     * 用 /users/me 把 uid、昵称、签名等信息补齐。
+     */
+    private suspend fun restoreUserInfoIfNeeded() {
+        if (UserInfoData.uid.value > 0) return
+        when (val result = safeApiCall { RetroV2Client.apiService.getMe() }) {
+            is ApiResult.Success -> result.data?.let { UserInfoManager.initUserProfile(it) }
+            is ApiResult.Error -> Log.d("HOME VIEWMODEL", "restore user info failed: ${result.message}")
+            is ApiResult.NetworkError -> Log.d("HOME VIEWMODEL", "restore user info network error")
         }
     }
 

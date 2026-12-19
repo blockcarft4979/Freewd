@@ -153,6 +153,7 @@
     <string name="confirm_hint">确定</string>
     <string name="edit_post_hint">编辑</string>
     <string name="help_hint">帮助</string>
+    <string name="comments_hint">评论</string>
     <string name="downloading_hint">正在下载</string>
     <string name="post_feed_exit_content_hint">有些内容似乎还没发布呢，确定要退出吗？</string>
     <string name="browser_download_confirm">确认下载吗？</string>

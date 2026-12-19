@@ -1,5 +1,6 @@
 package com.freewdcmkt.bck.layout.ui.user
 
+import android.app.Activity
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -38,6 +39,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -57,6 +59,7 @@ import com.freewdcmkt.bck.components.freewd.FreewdBottomSheetDialog
 import com.freewdcmkt.bck.components.freewd.FreewdDialogContainer
 import com.freewdcmkt.bck.components.freewd.FreewdLoadingDialog
 import com.freewdcmkt.bck.components.freewd.ItemCard
+import com.freewdcmkt.bck.components.freewd.ItemHintText
 import com.freewdcmkt.bck.components.freewd.LoadingCard
 import com.freewdcmkt.bck.components.freewd.UserCard
 import com.freewdcmkt.bck.components.freewd.UserProfileHeader
@@ -230,15 +233,7 @@ fun Me(
                         )
                     }
                     item {
-                        Text(
-                            text = stringResource(R.string.user_my_posts_hint),
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(
-                                start = 20.dp, end = 20.dp, top = 14.dp, bottom = 2.dp
-                            )
-                        )
+                        ItemHintText(text = stringResource(R.string.user_my_posts_hint))
                     }
                     if (isLoadingPosts) {
                         item {
@@ -306,6 +301,7 @@ private fun MeActionCards(
     val isShowEditDialog = rememberSaveable { mutableStateOf(false) }
     val isShowEditBioDialog = rememberSaveable { mutableStateOf(false) }
 
+  //  val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val username by UserInfoData.username.collectAsState()
     val bio by UserInfoData.bio.collectAsState()
@@ -348,6 +344,7 @@ private fun MeActionCards(
                 onDismiss = { dismissRequest() },
                 onConfirm = {
                     scope.launch {
+                       // (context as? Activity)?.finish()
                         TokenManager.clearToken()
                     }
                     dismissRequest()
@@ -360,6 +357,7 @@ private fun MeActionCards(
         }
 
     }
+
 
     Spacer(Modifier.height(8.dp))
     Column(modifier = Modifier.padding(horizontal = 15.dp)) {

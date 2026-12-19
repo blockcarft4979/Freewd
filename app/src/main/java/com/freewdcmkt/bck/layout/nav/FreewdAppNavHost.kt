@@ -11,6 +11,8 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -26,8 +28,10 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.freewdcmkt.bck.data.screen.AboutAppScreenData
+import com.freewdcmkt.bck.data.screen.AuthScreenData
 import com.freewdcmkt.bck.data.screen.BrowserScreenData
 import com.freewdcmkt.bck.data.screen.ChangePasswordScreenData
+import com.freewdcmkt.bck.data.screen.EmptyScreenData
 import com.freewdcmkt.bck.data.screen.FeedDetailScreenData
 import com.freewdcmkt.bck.data.screen.HomeScreenData
 import com.freewdcmkt.bck.data.screen.NotificationScreen
@@ -104,6 +108,8 @@ fun FreewdAppNavHost(
                     ))
         },
         entryProvider = entryProvider {
+            entry<EmptyScreenData>{ Column(modifier = Modifier.fillMaxSize()){} }
+            entry<AuthScreenData> {AuthLayout()  }
             entry<HomeScreenData> {
                 HomeNavHost(
                     refreshViewModel = refreshViewModel,

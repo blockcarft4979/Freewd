@@ -48,7 +48,7 @@ fun FeedCard(
         ) {
             UserIcon(
                 feed.avatar.ifBlank { AvatarUrl.userAvatarUrl(feed.uid) },
-                onClick = onClickUserIcon
+                onClick =  onClickUserIcon
             )
 
             Spacer(modifier = Modifier.width(8.dp))

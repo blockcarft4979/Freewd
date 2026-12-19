@@ -4,11 +4,11 @@ import android.app.Application
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
@@ -19,14 +19,11 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
-import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.animateFloatingActionButton
@@ -67,7 +64,7 @@ import com.freewdcmkt.bck.components.freewd.FreewdDialogContainer
 import com.freewdcmkt.bck.components.freewd.NotificationIcon
 import com.freewdcmkt.bck.components.freewd.UserIcon
 import com.freewdcmkt.bck.data.common.UserInfoData
-import com.freewdcmkt.bck.layout.ui.community.FeedListHost
+import com.freewdcmkt.bck.layout.ui.community.FeedListUi
 import com.freewdcmkt.bck.layout.ui.user.Me
 import com.freewdcmkt.bck.viewmodel.community.FeedListViewmodel
 import com.freewdcmkt.bck.viewmodel.nav.HomeUiState
@@ -110,6 +107,27 @@ fun HomeNavHost(
     val haptic = LocalHapticFeedback.current
 
     val unknownError = stringResource(R.string.unknown_error)
+    val listState = rememberLazyListState()
+    var fabVisible by remember { mutableStateOf(true) }
+    LaunchedEffect(listState) {
+        var prevIndex = listState.firstVisibleItemIndex
+        var prevOffset = listState.firstVisibleItemScrollOffset
+
+        snapshotFlow {
+            listState.firstVisibleItemIndex to listState.firstVisibleItemScrollOffset
+        }.collect { (index, offset) ->
+            fabVisible = when {
+                index == 0 && offset == 0 -> true      // 回到顶部：永远显示
+                index > prevIndex -> false             // 换 index 且往前翻 = 下滑
+                index < prevIndex -> true              // 换 index 且往后翻 = 上滑
+                offset > prevOffset -> false           // 同 index，offset 增大 = 下滑
+                offset < prevOffset -> true            // 同 index，offset 减小 = 上滑
+                else -> fabVisible                     // 位置没变，维持
+            }
+            prevIndex = index
+            prevOffset = offset
+        }
+    }
 
     LaunchedEffect(isShowNoNetwork) {
         if (isShowNoNetwork) {
@@ -177,15 +195,17 @@ fun HomeNavHost(
                         }
                     },
                     actions = {
-                        IconButton(onClick = {
-                            onToNotification()
-                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                        }) {
-                            NotificationIcon(unreadCount)
-                        }
-                        UserIcon(
-                            AvatarUrl.userAvatarUrl(uid),
-                            onClick = { scope.launch { drawerState.open() } })
+                        Row(modifier = Modifier.padding(horizontal = 8.dp)) {
+                            IconButton(onClick = {
+                                onToNotification()
+                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                            }) {
+                                NotificationIcon(unreadCount)
+                            }
+                            UserIcon(
+                                AvatarUrl.userAvatarUrl(uid),
+                                onClick = { scope.launch { drawerState.open() } })}
+
                     },
                     colors = TopAppBarDefaults.topAppBarColors(
                         containerColor = Color.Transparent,
@@ -194,6 +214,25 @@ fun HomeNavHost(
                 )
             },
             snackbarHost = { SnackbarHost(hostState = snackBarHostState) },
+            floatingActionButton = {
+
+                FloatingActionButton(
+                    onClick = {
+                        onToPostFeed()
+                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                    },
+                    modifier = Modifier.animateFloatingActionButton(
+                        visible = fabVisible,
+                        alignment = Alignment.BottomEnd
+                    )
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.send),
+                        contentDescription = stringResource(R.string.add_post_hint)
+                    )
+                }
+
+            }
         ) { innerPadding ->
 
             Column(
@@ -203,13 +242,13 @@ fun HomeNavHost(
                     .nestedScroll(scrollBehavior.nestedScrollConnection)
             ) {
                 HomeUI(
-                    refreshViewModel = refreshViewModel, // 🌟 传给 HomeUI
+                    refreshViewModel = refreshViewModel,
                     homeViewmodel = viewmodel,
                     feedListViewmodel = feedListViewmodel,
-                    onToPostFeed = onToPostFeed,
                     onToFeedDetail = onToFeedDetail,
                     onLike = { id -> feedListViewmodel.toggleLike(id) },
-                    onToUserProfile = onToUserProfile
+                    onToUserProfile = onToUserProfile,
+                    listState = listState
                 )
             }
         }
@@ -241,7 +280,7 @@ fun HomeNavHost(
 private fun HomeUI(
     modifier: Modifier = Modifier,
     onToFeedDetail: (id: Int) -> Unit,
-    onToPostFeed: () -> Unit,
+    listState: LazyListState,
     onLike: (id: Int) -> Unit,
     onToUserProfile: (uid: Int) -> Unit,
     homeViewmodel: HomeViewmodel,
@@ -250,30 +289,8 @@ private fun HomeUI(
 ) {
 
     val homeUiState by homeViewmodel.homeUiState.collectAsState()
-    val haptic = LocalHapticFeedback.current
-    val listState = rememberLazyListState()
-
-    var fabVisible by remember { mutableStateOf(true) }
-    LaunchedEffect(listState) {
-        var prevIndex = listState.firstVisibleItemIndex
-        var prevOffset = listState.firstVisibleItemScrollOffset
-
-        snapshotFlow {
-            listState.firstVisibleItemIndex to listState.firstVisibleItemScrollOffset
-        }.collect { (index, offset) ->
-            fabVisible = when {
-                index == 0 && offset == 0 -> true      // 回到顶部：永远显示
-                index > prevIndex -> false             // 换 index 且往前翻 = 下滑
-                index < prevIndex -> true              // 换 index 且往后翻 = 上滑
-                offset > prevOffset -> false           // 同 index，offset 增大 = 下滑
-                offset < prevOffset -> true            // 同 index，offset 减小 = 上滑
-                else -> fabVisible                     // 位置没变，维持
-            }
-            prevIndex = index
-            prevOffset = offset
-        }
-    }
-
+    val feedListData by feedListViewmodel.feedListData.collectAsState()
+    val hasFeedData = !feedListData?.feed.isNullOrEmpty()
 
 // HomeNavHost / HomeUI
     LaunchedEffect(refreshViewModel.feedRefresh) {
@@ -284,75 +301,20 @@ private fun HomeUI(
         }
     }
     PullToRefreshBox(
-        modifier = modifier,
-        isRefreshing = homeUiState is HomeUiState.Loading,
+        modifier = modifier.fillMaxSize(),
+        isRefreshing = homeUiState is HomeUiState.Loading && hasFeedData,
         onRefresh = {
             homeViewmodel.fetchData(true)
             feedListViewmodel.fetchData(true)
         }) {
-        Scaffold(floatingActionButton = {
-
-            FloatingActionButton(
-                onClick = {
-                    onToPostFeed()
-                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                },
-                modifier = Modifier.animateFloatingActionButton(
-                    visible = fabVisible,
-                    alignment = Alignment.BottomEnd
-                )
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.send),
-                    contentDescription = stringResource(R.string.add_post_hint)
-                )
-            }
-
-        }) { innerPadding ->
-            Column(
-                modifier = Modifier
-                    .consumeWindowInsets(innerPadding)
-            ) {
-                FeedListHost(
-                    onToFeedDetail = onToFeedDetail,
-                    onLike = onLike,
-                    onToUserProfile = onToUserProfile,
-                    listState = listState
-                )
-            }
-        }
-
-        //PreviewImgUi(url = imgUrl ?: "", onDismiss = { imgUrl = null })
-    }
-}
-
-@Composable
-private fun NavBar(
-    selectedTab: Int,
-    onTabSelected: (Int) -> Unit
-) {
-    val items = NavTab.entries
-
-    NavigationBar {
-        items.forEachIndexed { index, data ->
-            NavigationBarItem(
-                selected = selectedTab == index,
-                onClick = { onTabSelected(index) },
-                icon = {
-                    Icon(
-                        painter = painterResource(data.icon),
-                        contentDescription = stringResource(data.label),
-                        modifier = Modifier.size(32.dp)
-                    )
-                },
-                label = { Text(stringResource(data.label)) },
-                alwaysShowLabel = false
+        Column {
+            FeedListUi(
+                listState = listState,
+                onToFeedDetail = onToFeedDetail,
+                onToUserProfile = onToUserProfile,
+                onLike = onLike
             )
         }
-    }
-}
 
-enum class NavTab(val label: Int, val icon: Int) {
-    Home(R.string.home_hint, R.drawable.home),
-    Me(R.string.me_hint, R.drawable.personal_center)
+    }
 }

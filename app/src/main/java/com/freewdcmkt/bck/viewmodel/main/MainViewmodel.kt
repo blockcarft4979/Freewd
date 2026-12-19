@@ -16,18 +16,12 @@ class MainViewmodel(application: Application) : ViewModel() {
 
     init {
         viewModelScope.launch {
-            UserInfoManager.isLoginFlow().collect { isLogin ->
-                _loginState.value =
-                    if (isLogin && TokenManager.getToken() != null) LoginState.LoggedIn else LoginState.LoggedOut
-            }
-        }
-
-        viewModelScope.launch {
             TokenManager.awaitInit()
             var last = TokenManager.getToken()
-            if (last.isNullOrBlank()) {
-                _loginState.value = LoginState.LoggedOut
-            }
+            // 以 token 作为登录态的唯一依据：
+            // 1. 写入 token 时用户信息已经先落盘，不会再出现“主页闪回登录页”；
+            // 2. 即使旧的登录标记丢失，只要 token 还在就先进入主页，再由 verify/me 补齐用户信息。
+            _loginState.value = if (last.isNullOrBlank()) LoginState.LoggedOut else LoginState.LoggedIn
 
             TokenManager.tokenFlow.collect { token ->
                 if (token == last) return@collect
