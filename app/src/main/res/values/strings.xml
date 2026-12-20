@@ -137,6 +137,7 @@
     <string name="setting_unsupported_devices">Unsupported device:(</string>
     <string name="setting_theme_hint">Theme</string>
     <string name="setting_black_theme_hint">Pure black theme</string>
+    <string name="setting_post_date">Display precise date</string>
     <!-- ========== 通用状态 ========== -->
     <string name="wait_hint">Please wait…</string>
     <string name="submitting_hint">Submitting…</string>

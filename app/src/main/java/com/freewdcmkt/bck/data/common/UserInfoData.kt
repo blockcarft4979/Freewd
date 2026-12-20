@@ -51,6 +51,8 @@ object UserInfoData {
     private val lastCheckInDate = UserInfoManager.getLastCheckInDate()
         .stateIn(appScope, SharingStarted.WhileSubscribed(5000), initialValue = "")
     private val _isChecked = MutableStateFlow(false)
+     val joinDate = UserInfoManager.getJoinDate()
+        .stateIn(appScope, SharingStarted.WhileSubscribed(5000), initialValue = "")
 
     val isChecked: StateFlow<Boolean> = _isChecked.asStateFlow()
 

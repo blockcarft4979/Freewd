@@ -9,7 +9,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
@@ -27,6 +26,8 @@ import com.freewdcmkt.bck.util.dynamicColorFlow
 import com.freewdcmkt.bck.util.pureBlackTheme
 import com.freewdcmkt.bck.util.setDynamicColor
 import com.freewdcmkt.bck.util.setPureBlackTheme
+import com.freewdcmkt.bck.util.setShowPreciseTime
+import com.freewdcmkt.bck.util.showPreciseDate
 import kotlinx.coroutines.launch
 
 @Composable
@@ -34,6 +35,7 @@ fun Settings(onToAboutApp: () -> Unit, onToBrowser: (url: String) -> Unit) {
     val context = LocalContext.current
     val enabledDynamicColors by context.dynamicColorFlow().collectAsState(initial = false)
     val enabledPureBlackTheme by context.pureBlackTheme().collectAsState(initial = false)
+    val showPreciseDate by context.showPreciseDate().collectAsState(initial = false)
     val scope = rememberCoroutineScope()
     val dynamicColorSupported = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 
@@ -47,11 +49,15 @@ fun Settings(onToAboutApp: () -> Unit, onToBrowser: (url: String) -> Unit) {
                 .padding(innerPadding)
                 .padding(horizontal = 15.dp)
         ) {
-            Text(
-                fontSize = 12.sp,
-                text = stringResource(R.string.setting_theme_hint),
-                color = MaterialTheme.colorScheme.primary
-            )
+            SettingText(stringResource(R.string.post_hint))
+            CommonItemCard(modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) {
+                FreewdSwitch(
+                    stringResource(R.string.setting_post_date),
+                    checked = showPreciseDate,
+                    modifier = Modifier.fillMaxWidth(),
+                    onCheckedChange = { scope.launch { context.setShowPreciseTime(it) } })
+            }
+            SettingText(stringResource(R.string.setting_theme_hint))
             CommonItemCard(modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) {
                 FreewdSwitch(
                     stringResource(R.string.setting_enable_dynamic_hint),
@@ -67,12 +73,7 @@ fun Settings(onToAboutApp: () -> Unit, onToBrowser: (url: String) -> Unit) {
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
-
-            Text(
-                fontSize = 12.sp,
-                text = stringResource(R.string.about_hint),
-                color = MaterialTheme.colorScheme.primary
-            )
+            SettingText(stringResource(R.string.about_hint))
             CommonItemCard() {
                 ItemCard(
                     icon = R.drawable.about,
@@ -85,7 +86,16 @@ fun Settings(onToAboutApp: () -> Unit, onToBrowser: (url: String) -> Unit) {
                     onClick = { onToBrowser(Link.DocumentsWeb.FAQ_URL) }
                 )
             }
-
         }
     }
+}
+
+@Composable
+private fun SettingText(text: String) {
+
+    Text(
+        fontSize = 12.sp,
+        text = text,
+        color = MaterialTheme.colorScheme.primary
+    )
 }

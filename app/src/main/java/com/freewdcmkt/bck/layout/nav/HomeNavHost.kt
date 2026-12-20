@@ -204,7 +204,8 @@ fun HomeNavHost(
                             }
                             UserIcon(
                                 AvatarUrl.userAvatarUrl(uid),
-                                onClick = { scope.launch { drawerState.open() } })}
+                                onClick = { scope.launch { drawerState.open() } })
+                        }
 
                     },
                     colors = TopAppBarDefaults.topAppBarColors(
@@ -307,14 +308,11 @@ private fun HomeUI(
             homeViewmodel.fetchData(true)
             feedListViewmodel.fetchData(true)
         }) {
-        Column {
-            FeedListUi(
-                listState = listState,
-                onToFeedDetail = onToFeedDetail,
-                onToUserProfile = onToUserProfile,
-                onLike = onLike
-            )
-        }
-
+        FeedListUi(
+            listState = listState,
+            onToFeedDetail = onToFeedDetail,
+            onToUserProfile = onToUserProfile,
+            onLike = onLike
+        )
     }
 }

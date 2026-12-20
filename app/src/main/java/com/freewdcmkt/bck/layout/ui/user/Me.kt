@@ -85,6 +85,7 @@ fun Me(
     val localUsername by UserInfoData.username.collectAsState()
     val localBio by UserInfoData.bio.collectAsState()
     val localExp by UserInfoData.exp.collectAsState()
+    val joinDate by UserInfoData.joinDate.collectAsState()
 
     val isShowChenInDialog by viewmodel.isShowChenInDialog.collectAsState()
     val isChecked by UserInfoData.isChecked.collectAsState()
@@ -130,13 +131,14 @@ fun Me(
         }
     }
 
-    val localProfile = remember(localUid, localUsername, localBio, localExp) {
+    val localProfile = remember(localUid, localUsername, localBio, localExp,joinDate) {
         UserProfileData(
             uid = localUid,
             username = localUsername,
             avatar = AvatarUrl.userAvatarUrl(localUid),
             bio = localBio,
             xp = localExp,
+            joinedAt = joinDate
         )
     }
     val displayProfile =
@@ -144,7 +146,7 @@ fun Me(
             networkProfile?.copy(
                 username = localUsername,
                 bio = localBio,
-                xp = localExp,
+                xp = localExp
             ) ?: localProfile
         }
 

@@ -12,6 +12,7 @@ val Context.dataStore by preferencesDataStore(name = "settings")
 object SettingsKeys {
     val DYNAMIC_COLOR = booleanPreferencesKey("dynamic_color")
     val PURE_BLACK_THEME = booleanPreferencesKey("pure_black_theme")
+    val POST_DATE = booleanPreferencesKey("show_precise_time")
 }
 
 // 读取：默认开启动态取色
@@ -29,8 +30,18 @@ suspend fun Context.setDynamicColor(enabled: Boolean) {
 fun Context.pureBlackTheme() = dataStore.data.map { prefs ->
     prefs[SettingsKeys.PURE_BLACK_THEME] ?: false
 }
+
 suspend fun Context.setPureBlackTheme(enabled: Boolean) {
     dataStore.edit { prefs ->
         prefs[SettingsKeys.PURE_BLACK_THEME] = enabled
+    }
+}
+fun Context.showPreciseDate() = dataStore.data.map { prefs ->
+    prefs[SettingsKeys.POST_DATE] ?: false
+}
+
+suspend fun Context.setShowPreciseTime(enabled: Boolean) {
+    dataStore.edit { prefs ->
+        prefs[SettingsKeys.POST_DATE] = enabled
     }
 }

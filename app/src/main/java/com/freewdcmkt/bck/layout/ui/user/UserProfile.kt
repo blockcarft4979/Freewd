@@ -179,7 +179,7 @@ fun UserProfileLayout(
                 .fillMaxSize()
         ) {
             PullToRefreshBox(
-                isRefreshing = uiState is UserProfileUiState.Loading,
+                isRefreshing = uiState is UserProfileUiState.Loading && profile != null,
                 onRefresh = { viewmodel.load(uid, true) },
             ) {
                 when (uiState) {

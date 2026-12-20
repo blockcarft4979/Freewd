@@ -13,11 +13,14 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.PlatformTextStyle
@@ -33,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.freewdcmkt.bck.R
 import com.freewdcmkt.bck.api.Link
+import com.freewdcmkt.bck.util.showPreciseDate
 import com.freewdcmkt.bck.util.time.formatTime
 import com.mikepenz.markdown.coil3.Coil3ImageTransformerImpl
 import com.mikepenz.markdown.compose.components.markdownComponents
@@ -73,6 +77,8 @@ fun UsernameText(text: String) {
 
 @Composable
 fun DateText(text: String) {
+    val context = LocalContext.current
+    val showPreciseDate by context.showPreciseDate().collectAsState(initial = true)
     Row(
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -84,7 +90,7 @@ fun DateText(text: String) {
                 .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.5f))
         )
         Text(
-            text = formatTime(text),
+            text = if (showPreciseDate) text else formatTime(text),
             style = TextStyle(
                 fontSize = 10.sp,
                 lineHeight = 16.sp,

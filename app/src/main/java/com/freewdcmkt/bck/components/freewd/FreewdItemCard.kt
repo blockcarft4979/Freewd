@@ -295,6 +295,7 @@ fun ReplyCard(
                 // 让缩放围绕卡片中心
                 transformOrigin = TransformOrigin(0.5f, 0.5f)
             }
+            .clip(RoundedCornerShape(16.dp))
             .combinedClickable(
                 onClick = {
                     if (!isDeleting) onReplyUser(

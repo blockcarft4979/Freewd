@@ -37,6 +37,7 @@ object UserInfoManager {
     private val EXP = intPreferencesKey("exp")
     private val CHECK_IN_DAYS = intPreferencesKey("check_in_days")
     private val CHECK_IN_DATE = stringPreferencesKey("last_check_in_date")
+    private val JOIN_DATE = stringPreferencesKey("join_at")
     private lateinit var dataStore: DataStore<Preferences>
     fun init(context: Context) {
         dataStore = context.dataStore
@@ -79,6 +80,9 @@ object UserInfoManager {
     suspend fun saveLastCheckInDate(date: String) = dataStore.setValue(CHECK_IN_DATE, date)
     fun getLastCheckInDate() = dataStore.getValueFlow(CHECK_IN_DATE, "")
 
+    suspend fun saveJoinDate(date: String?) = dataStore.setValue(JOIN_DATE, date?:"")
+    fun getJoinDate() = dataStore.getValueFlow(JOIN_DATE, "")
+
     suspend fun initUserInfo(data: LoginData, qq: String) {
         // 必须先写完用户信息，最后再保存 token：
         // tokenFlow 一旦更新就会切到主页并销毁登录页 ViewModel，
@@ -91,6 +95,7 @@ object UserInfoManager {
     }
 
     suspend fun initUserProfile(data:UserProfileData){
+        saveJoinDate(data.joinedAt)
         saveUid(data.uid)
         saveUsername(data.username)
         saveUserBio(data.bio)
