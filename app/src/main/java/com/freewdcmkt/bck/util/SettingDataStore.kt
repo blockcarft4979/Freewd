@@ -13,6 +13,7 @@ object SettingsKeys {
     val DYNAMIC_COLOR = booleanPreferencesKey("dynamic_color")
     val PURE_BLACK_THEME = booleanPreferencesKey("pure_black_theme")
     val POST_DATE = booleanPreferencesKey("show_precise_time")
+    val TITLE_FIELD = booleanPreferencesKey("show_title_field")
 }
 
 // 读取：默认开启动态取色
@@ -43,5 +44,14 @@ fun Context.showPreciseDate() = dataStore.data.map { prefs ->
 suspend fun Context.setShowPreciseTime(enabled: Boolean) {
     dataStore.edit { prefs ->
         prefs[SettingsKeys.POST_DATE] = enabled
+    }
+}
+fun Context.showTitleField() = dataStore.data.map { prefs ->
+    prefs[SettingsKeys.TITLE_FIELD] ?: false
+}
+
+suspend fun Context.setShowTitleField(enabled: Boolean) {
+    dataStore.edit { prefs ->
+        prefs[SettingsKeys.TITLE_FIELD] = enabled
     }
 }

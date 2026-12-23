@@ -136,6 +136,8 @@
     <string name="setting_theme_hint">테마</string>
     <string name="setting_black_theme_hint">완전 검정 테마</string>
     <!-- ========== 공통 상태 ========== -->
+    <string name="setting_post_date">정확한 시간을 표시</string>
+    <string name="setting_posting_show_title">게시 시 제목 입력란 표시</string>
     <string name="wait_hint">기다려 주세요…</string>
     <string name="submitting_hint">제출 중…</string>
     <string name="uploading_hint">업로드 중…</string>
@@ -153,8 +155,10 @@
     <string name="edit_post_hint">편집</string>
     <string name="confirm_hint">확인</string>
     <string name="help_hint">도움말</string>
+    <string name="comments_hint">댓글</string>
     <string name="downloading_hint">다운로드 중</string>
     <!--===게시/편집 페이지 힌트===-->
+    <string name="post_title_hint">제목（선택）</string>
     <string name="post_feed_exit_title_hint">종료하시겠습니까?</string>
     <string name="post_feed_exit_content_hint">아직 게시되지 않은 콘텐츠가 있습니다. 정말 종료하시겠습니까?</string>
     <!--====브라우저 힌트===-->

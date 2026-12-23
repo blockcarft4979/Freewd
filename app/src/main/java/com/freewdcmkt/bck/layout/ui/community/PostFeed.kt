@@ -24,6 +24,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -47,6 +49,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
@@ -55,8 +58,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -77,7 +83,7 @@ import com.freewdcmkt.bck.viewmodel.community.PostFeedViewmodel
 import kotlinx.coroutines.launch
 import java.io.File
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalComposeUiApi::class)
 @Composable
 fun PostFeedLayout(
     feedData: FeedDetailData? = null,
@@ -85,9 +91,13 @@ fun PostFeedLayout(
     onBack: () -> Unit,
     viewmodel: PostFeedViewmodel = viewModel()
 ) {
+    val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
+    val keyboardController = LocalSoftwareKeyboardController.current
+
     val uiState by viewmodel.postFeedUiState.collectAsState()
     val uid by UserInfoData.uid.collectAsState()
+    val avatar = remember(uid) { AvatarUrl.userAvatarUrl(uid) }
     val unknownError = stringResource(R.string.unknown_error)
     val imgUrl = rememberSaveable { mutableStateOf(feedData?.img ?: "") }
     val enabledMarkdownHint = stringResource(R.string.enabled_markdown_hint)
@@ -97,28 +107,73 @@ fun PostFeedLayout(
     val isUploadingImg = rememberSaveable { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
+    val titleFocusRequester = remember { FocusRequester() }
+    val messageFocusRequester = remember { FocusRequester() }
+
     var message by rememberSaveable { mutableStateOf(feedData?.msg ?: "") }
+    var title by rememberSaveable { mutableStateOf(feedData?.title ?: "") }
     var isMarkdown by rememberSaveable { mutableStateOf(feedData?.isMarkdown ?: false) }
     var isAnonymous by rememberSaveable { mutableStateOf(feedData?.uid == 0) }
 
-    LaunchedEffect(uiState) {
-        (uiState as? PostFeedUiState.Error)?.let { error ->
-            if (error.isNoNetwork) snackBarHostState.showSnackbar(unknownError) else error.msg?.let {
-                snackBarHostState.showSnackbar(it)
-            }
-        }
-        if (uiState is PostFeedUiState.Success) {
-            viewmodel.resetUi()
-            onUploaded()
+    val onUploadImg: (File) -> Unit = { file ->
+        isUploadingImg.value = true
+        viewmodel.uploadImg(file)
+    }
+    val onDeleteImg: () -> Unit = {
+        imgUrl.value = ""
+        viewmodel.resetUi()
+    }
+    val onIsMarkdownChange: (Boolean) -> Unit = { newValue ->
+        isMarkdown = newValue
+        scope.launch {
+            snackBarHostState.currentSnackbarData?.dismiss()
+            snackBarHostState.showSnackbar(
+                if (newValue) enabledMarkdownHint else disabledMarkdownHint
+            )
         }
     }
+
+    LaunchedEffect(uiState) {
+        when (val state = uiState) {
+            is PostFeedUiState.Error -> {
+                isUploadingImg.value = false
+                if (state.isNoNetwork) {
+                    snackBarHostState.showSnackbar(unknownError)
+                } else {
+                    state.msg?.let { snackBarHostState.showSnackbar(it) }
+                }
+            }
+
+            is PostFeedUiState.ImageUploaded -> {
+                isUploadingImg.value = false
+                imgUrl.value = state.url
+            }
+
+            is PostFeedUiState.Upload -> {
+                isUploadingImg.value = true
+            }
+
+            is PostFeedUiState.Success -> {
+                isUploadingImg.value = false
+                viewmodel.resetUi()
+                onUploaded()
+            }
+
+            else -> {
+                isUploadingImg.value = false
+            }
+        }
+    }
+
     Scaffold(
         topBar = {
             TopAppBar(
                 title = {
-                    if (feedData == null) Text(stringResource(R.string.add_post_hint)) else Text(
-                        stringResource(R.string.edit_post_hint)
-                    )
+                    if (feedData == null) {
+                        Text(stringResource(R.string.add_post_hint))
+                    } else {
+                        Text(stringResource(R.string.edit_post_hint))
+                    }
                 },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
@@ -127,7 +182,8 @@ fun PostFeedLayout(
                             stringResource(R.string.back_hint)
                         )
                     }
-                })
+                }
+            )
         },
         snackbarHost = { SnackbarHost(snackBarHostState) },
         bottomBar = {
@@ -137,7 +193,6 @@ fun PostFeedLayout(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 15.dp, vertical = 8.dp)
-                    .imePadding()
             ) {
                 FreewdSwitch(
                     stringResource(R.string.anonymous_post_hint),
@@ -148,17 +203,24 @@ fun PostFeedLayout(
                 )
                 Button(
                     onClick = {
-                        if (feedData == null) viewmodel.postFeed(
-                            message = message,
-                            isAnonymous = isAnonymous,
-                            isMarkdown = isMarkdown,
-                            imgUrl = imgUrl.value
-                        ) else viewmodel.editFeed(
-                            feedData.id, message = message,
-                            isAnonymous = isAnonymous,
-                            isMarkdown = isMarkdown,
-                            imgUrl = imgUrl.value
-                        )
+                        if (feedData == null) {
+                            viewmodel.postFeed(
+                                title = title,
+                                message = message,
+                                isAnonymous = isAnonymous,
+                                isMarkdown = isMarkdown,
+                                imgUrl = imgUrl.value
+                            )
+                        } else {
+                            viewmodel.editFeed(
+                                title = title,
+                                id = feedData.id,
+                                message = message,
+                                isAnonymous = isAnonymous,
+                                isMarkdown = isMarkdown,
+                                imgUrl = imgUrl.value
+                            )
+                        }
                         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                     },
                     enabled = message.isNotBlank()
@@ -176,170 +238,175 @@ fun PostFeedLayout(
                 .padding(horizontal = 15.dp)
                 .fillMaxSize()
         ) {
-            PostFeedUiLayout(
-                avatar = AvatarUrl.userAvatarUrl(uid),
-                message = message,
-                onMessageChange = { message = it },
-                isAnonymous = isAnonymous,
-                isMarkdown = isMarkdown,
-                onUploadImg = { imgFile -> viewmodel.uploadImg(imgFile) },
-                onDeleteImg = {
-                    imgUrl.value = ""
-                    viewmodel.resetUi()
-                },
-                isUploadedImg = isUploadingImg.value,
-                imgUrl = imgUrl.value,
-                onIsMarkdownChange = { newValue ->
-                    isMarkdown = newValue
-                    scope.launch {
-                        snackBarHostState.currentSnackbarData?.dismiss()
-                        snackBarHostState.showSnackbar(
-                            if (newValue) enabledMarkdownHint else disabledMarkdownHint
-                        )
-                    }
-                },
-                onBack = onBack
-            )
-            when (uiState) {
-                is PostFeedUiState.ImageUploaded -> {
-                    isUploadingImg.value = false
-                    imgUrl.value = (uiState as PostFeedUiState.ImageUploaded).url
-                }
+            var isShowExitDialog by remember { mutableStateOf(false) }
 
-                is PostFeedUiState.Upload -> FreewdLoadingDialog(stringResource(R.string.uploading_hint))
-                else -> {
-                    isUploadingImg.value = false
-                }
-            }
-        }
-        //PreviewImgUi(url = previewImgUrl ?: "", onDismiss = { previewImgUrl = null })
-    }
-}
-
-@Composable
-fun PostFeedUiLayout(
-    message: String,
-    onMessageChange: (String) -> Unit,
-    isAnonymous: Boolean,
-    onUploadImg: (file: File) -> Unit,
-    onIsMarkdownChange: (Boolean) -> Unit,
-    onDeleteImg: () -> Unit,
-    onBack: () -> Unit,
-    isUploadedImg: Boolean,
-    imgUrl: String?,
-    avatar: String,
-    isMarkdown: Boolean,
-) {
-    val focusRequester = remember { FocusRequester() }
-    var isShowExitDialog by remember { mutableStateOf(false) }
-
-    val context = LocalContext.current
-    val imagePickerLauncher =
-        rememberLauncherForActivityResult(
-            contract = ActivityResultContracts.GetContent()
-        ) { uri: Uri? ->
-            uri?.let {
-                val file = uriToFile(uri, context)
-                if (file != null) {
-                    onUploadImg(file)
-                }
-            }
-        }
-    BackHandler(enabled = message.isNotBlank()) { isShowExitDialog = true }
-    if (isShowExitDialog) {
-        FreewdBottomSheetDialog(onDismiss = { isShowExitDialog = false }) { dismissRequset ->
-            FreewdDialogContainer.CommonHint(
-                onDismiss = { dismissRequset() },
-                title = stringResource(R.string.post_feed_exit_title_hint),
-                msg = stringResource(R.string.post_feed_exit_content_hint),
-                cancelText = stringResource(R.string.cancel_hint),
-                confirmText = stringResource(R.string.yes_hint),
-                onConfirm = { onBack() },
-            )
-        }
-    }
-    LaunchedEffect(Unit) {
-        focusRequester.requestFocus()
-    }
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .imePadding()
-    ) {
-        Row(
-            verticalAlignment = Alignment.Top,
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-            modifier = Modifier
-                .weight(1f)
-                .verticalScroll(rememberScrollState())
-        ) {
-            AnimatedContent(
-                targetState = isAnonymous,
-                transitionSpec = {
-                    (fadeIn(animationSpec = tween(220)) + scaleIn(
-                        initialScale = 0.8f,
-                        animationSpec = tween(220)
-                    )) togetherWith
-                            (fadeOut(animationSpec = tween(160)) + scaleOut(
-                                targetScale = 0.8f,
-                                animationSpec = tween(160)
-                            ))
-                },
-            ) { anonymous ->
-                if (anonymous) FreewdIcon() else UserIcon(avatar)
-            }
-
-            Column {
-                TextField(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .focusRequester(focusRequester),
-                    value = message,
-                    onValueChange = { input -> onMessageChange(input.take(3000)) },
-                    label = { Text(stringResource(R.string.post_feed_content_hint)) }
-                )
-                if (!imgUrl.isNullOrEmpty()) {
-                    Card(shape = RoundedCornerShape(16.dp)) {
-                        ImageCardWithDelete(imgUrl, onDeleteImg)
+            val imagePickerLauncher =
+                rememberLauncherForActivityResult(
+                    contract = ActivityResultContracts.GetContent()
+                ) { uri: Uri? ->
+                    uri?.let {
+                        val file = uriToFile(uri, context)
+                        if (file != null) {
+                            onUploadImg(file)
+                        }
                     }
                 }
-                Text("${message.length} / 3000", color = Color.Gray, fontSize = 12.sp)
+
+            val hasUnsavedChanges = remember(
+                feedData,
+                title,
+                message,
+                isMarkdown,
+                isAnonymous,
+                imgUrl.value
+            ) {
+                if (feedData == null) {
+                    title.isNotBlank() || message.isNotBlank() || imgUrl.value.isNotBlank()
+                } else {
+                    title != (feedData.title ?: "") ||
+                            message != (feedData.msg ?: "") ||
+                            isMarkdown != feedData.isMarkdown ||
+                            isAnonymous != (feedData.uid == 0) ||
+                            imgUrl.value != (feedData.img ?: "")
+                }
+            }
+
+            BackHandler(enabled = hasUnsavedChanges) { isShowExitDialog = true }
+
+            if (isShowExitDialog) {
+                FreewdBottomSheetDialog(onDismiss = {
+                    isShowExitDialog = false
+                }) { dismissRequest ->
+                    FreewdDialogContainer.CommonHint(
+                        onDismiss = { dismissRequest() },
+                        title = stringResource(R.string.post_feed_exit_title_hint),
+                        msg = stringResource(R.string.post_feed_exit_content_hint),
+                        cancelText = stringResource(R.string.cancel_hint),
+                        confirmText = stringResource(R.string.yes_hint),
+                        onConfirm = { onBack() },
+                    )
+                }
+            }
+
+            // 进入页面自动聚焦正文并弹键盘
+            LaunchedEffect(Unit) {
+                messageFocusRequester.requestFocus()
+                keyboardController?.show()
+            }
+
+            Column(
+                modifier = Modifier.fillMaxSize()
+            ) {
                 Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    verticalAlignment = Alignment.Top,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    modifier = Modifier
+                        .weight(1f)
+                        .verticalScroll(rememberScrollState())
                 ) {
-                    IconButton(
-                        enabled = !isUploadedImg && imgUrl.isNullOrEmpty(),
-                        onClick = { imagePickerLauncher.launch("image/*") },
-                        modifier = Modifier
-                            .size(32.dp)
-                    ) {
-                        Icon(
-                            painter = painterResource(R.drawable.pictuer),
-                            contentDescription = stringResource(R.string.add_picture_hint)
-                        )
+                    AnimatedContent(
+                        targetState = isAnonymous,
+                        transitionSpec = {
+                            (fadeIn(animationSpec = tween(220)) + scaleIn(
+                                initialScale = 0.8f,
+                                animationSpec = tween(220)
+                            )) togetherWith
+                                    (fadeOut(animationSpec = tween(160)) + scaleOut(
+                                        targetScale = 0.8f,
+                                        animationSpec = tween(160)
+                                    ))
+                        },
+                    ) { anonymous ->
+                        if (anonymous) FreewdIcon() else UserIcon(avatar)
                     }
-                    IconButton(
-                        onClick = { onIsMarkdownChange(!isMarkdown) },
-                        modifier = Modifier
-                            .size(32.dp)
+
+                    Column(
+                        modifier = Modifier.weight(1f)
                     ) {
-                        Icon(
-                            painterResource(R.drawable.markdown),
-                            contentDescription = if (isMarkdown) stringResource(R.string.enabled_markdown_hint) else stringResource(
-                                R.string.disabled_markdown_hint
-                            ),
-                            tint = if (isMarkdown) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                        // 标题（可空）
+                        TextField(
                             modifier = Modifier
-                                .background(
-                                    color = if (isMarkdown) MaterialTheme.colorScheme.primaryContainer
-                                    else Color.Transparent,
-                                    shape = RoundedCornerShape(6.dp)
-                                )
+                                .fillMaxWidth()
+                                .focusRequester(titleFocusRequester),
+                            value = title,
+                            onValueChange = { if (it.length <= 30) title = it },
+                            label = { Text(stringResource(R.string.post_title_hint)) },
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(
+                                imeAction = ImeAction.Next
+                            ),
+                            keyboardActions = KeyboardActions(
+                                onNext = {
+                                    messageFocusRequester.requestFocus()
+                                }
+                            )
                         )
+
+                        // 正文
+                        TextField(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .focusRequester(messageFocusRequester),
+                            value = message,
+                            onValueChange = {
+                                if (it.length <= 3000) message = it
+                            },
+                            label = { Text(stringResource(R.string.post_feed_content_hint)) },
+                            keyboardOptions = KeyboardOptions(
+                                keyboardType = KeyboardType.Text,
+                                imeAction = ImeAction.Default // 多行回车换行
+                            )
+                        )
+
+                        if (imgUrl.value.isNotEmpty()) {
+                            Card(shape = RoundedCornerShape(16.dp)) {
+                                ImageCardWithDelete(imgUrl.value, onDeleteImg)
+                            }
+                        }
+
+                        Text(
+                            "${message.length} / 3000",
+                            color = Color.Gray,
+                            fontSize = 12.sp
+                        )
+
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            IconButton(
+                                enabled = !isUploadingImg.value && imgUrl.value.isEmpty(),
+                                onClick = { imagePickerLauncher.launch("image/*") },
+                                modifier = Modifier.size(32.dp)
+                            ) {
+                                Icon(
+                                    painter = painterResource(R.drawable.pictuer),
+                                    contentDescription = stringResource(R.string.add_picture_hint)
+                                )
+                            }
+                            IconButton(
+                                onClick = { onIsMarkdownChange(!isMarkdown) },
+                                modifier = Modifier.size(32.dp)
+                            ) {
+                                Icon(
+                                    painterResource(R.drawable.markdown),
+                                    contentDescription = if (isMarkdown) enabledMarkdownHint else disabledMarkdownHint,
+                                    tint = if (isMarkdown) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                                    modifier = Modifier
+                                        .background(
+                                            color = if (isMarkdown) MaterialTheme.colorScheme.primaryContainer
+                                            else Color.Transparent,
+                                            shape = RoundedCornerShape(6.dp)
+                                        )
+                                )
+                            }
+                        }
                     }
                 }
+            }
+
+            if (uiState is PostFeedUiState.Upload) {
+                FreewdLoadingDialog(stringResource(R.string.uploading_hint))
             }
         }
     }
@@ -354,10 +421,8 @@ private fun ImageCardWithDelete(
     Box(
         modifier = modifier.fillMaxWidth()
     ) {
-        // 图片
         ImageCard(imgUrl)
 
-        // 右上角删除按钮
         IconButton(
             onClick = onDeleteImg,
             modifier = Modifier

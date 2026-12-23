@@ -1,6 +1,5 @@
 package com.freewdcmkt.bck.layout.ui.user
 
-import android.app.Activity
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -20,10 +19,13 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.animateFloatingActionButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -35,14 +37,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -108,9 +110,32 @@ fun Me(
     val hasMore by profileVm.hasMore.collectAsState()
     val isLoadingMore by profileVm.isLoadingMore.collectAsState()
     val uiState by profileVm.uiState.collectAsState()
+    val scope = rememberCoroutineScope()
 
 
     val listState = rememberLazyListState()
+
+    var fabVisible by remember { mutableStateOf(false) }
+    LaunchedEffect(listState) {
+        var prevIndex = listState.firstVisibleItemIndex
+        var prevOffset = listState.firstVisibleItemScrollOffset
+
+        snapshotFlow {
+            listState.firstVisibleItemIndex to listState.firstVisibleItemScrollOffset
+        }.collect { (index, offset) ->
+            fabVisible = when {
+                index == 0 && offset == 0 -> false
+                index > prevIndex -> true
+                index < prevIndex -> false
+                offset > prevOffset -> true
+                offset < prevOffset -> false
+                else -> fabVisible
+            }
+            prevIndex = index
+            prevOffset = offset
+        }
+    }
+
 
     LaunchedEffect(localUid) {
         if (localUid > 0) {
@@ -131,7 +156,7 @@ fun Me(
         }
     }
 
-    val localProfile = remember(localUid, localUsername, localBio, localExp,joinDate) {
+    val localProfile = remember(localUid, localUsername, localBio, localExp, joinDate) {
         UserProfileData(
             uid = localUid,
             username = localUsername,
@@ -201,6 +226,20 @@ fun Me(
                     }
                 },
             )
+        },
+        floatingActionButton = {
+            FloatingActionButton(
+                onClick = { scope.launch { listState.scrollToItem(0) } },
+                modifier = Modifier.animateFloatingActionButton(
+                    visible = fabVisible,
+                    alignment = Alignment.BottomEnd
+                )
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.baseline_vertical_align_top_24),
+                    contentDescription = null
+                )
+            }
         }
     ) { innerPadding ->
         Box(
@@ -303,7 +342,7 @@ private fun MeActionCards(
     val isShowEditDialog = rememberSaveable { mutableStateOf(false) }
     val isShowEditBioDialog = rememberSaveable { mutableStateOf(false) }
 
-  //  val context = LocalContext.current
+    //  val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val username by UserInfoData.username.collectAsState()
     val bio by UserInfoData.bio.collectAsState()
@@ -346,7 +385,7 @@ private fun MeActionCards(
                 onDismiss = { dismissRequest() },
                 onConfirm = {
                     scope.launch {
-                       // (context as? Activity)?.finish()
+                        // (context as? Activity)?.finish()
                         TokenManager.clearToken()
                     }
                     dismissRequest()

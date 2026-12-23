@@ -137,6 +137,8 @@
     <string name="setting_theme_hint">主題</string>
     <string name="setting_black_theme_hint">純黑背景</string>
     <!-- ========== 通用狀態 ========== -->
+    <string name="setting_post_date">顯示準確時間</string>
+    <string name="setting_posting_show_title">發文時顯示標題輸入框</string>
     <string name="wait_hint">請稍候…</string>
     <string name="submitting_hint">提交中…</string>
     <string name="uploading_hint">上傳中…</string>
@@ -154,8 +156,10 @@
     <string name="confirm_hint">確認</string>
     <string name="edit_post_hint">編輯</string>
     <string name="help_hint">說明</string>
+    <string name="comments_hint">留言</string>
     <string name="downloading_hint">下載中</string>
     <!--===發文/編輯頁面提示===-->
+    <string name="post_title_hint">標題（選填）</string>
     <string name="post_feed_exit_title_hint">確定要離開嗎？</string>
     <string name="post_feed_exit_content_hint">還有內容尚未發布。您確定要離開嗎？</string>
     <!--====瀏覽器提示===-->

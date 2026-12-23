@@ -322,7 +322,7 @@ private fun FeedUiLayout(
             FeedDetailCard(
                 feedDetailData,
                 onLike = onClickLike,
-                onClickUserIcon = { onToUserProfile(feedDetailData.uid) }
+                onClickUserIcon = { if (feedDetailData.uid != 0 )onToUserProfile(feedDetailData.uid) }
             )
             ItemHintText(text = stringResource(R.string.comments_hint))
             if (feedDetailData.reply?.isEmpty() == true) EmptyReplyComponent(onClick = onAddComment)

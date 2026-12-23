@@ -133,6 +133,7 @@
     <string name="setting_unsupported_devices">不支持的设备 :(</string>
     <string name="setting_black_theme_hint">纯黑背景</string>
     <string name="setting_post_date">展示准确时间</string>
+    <string name="setting_posting_show_title">发帖时显示标题输入框</string>
     <string name="wait_hint">请稍候…</string>
     <string name="submitting_hint">提交中…</string>
     <string name="uploading_hint">上传中…</string>
@@ -159,5 +160,6 @@
     <string name="post_feed_exit_content_hint">有些内容似乎还没发布呢，确定要退出吗？</string>
     <string name="browser_download_confirm">确认下载吗？</string>
     <string name="browser_download_confirm_content">我们无法确认此文件是否安全，请谨慎操作</string>
+    <string name="post_title_hint">标题（选填）</string>
     <string name="post_feed_exit_title_hint">要退出吗？</string>
 </resources>

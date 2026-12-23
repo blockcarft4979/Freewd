@@ -134,6 +134,8 @@
     <string name="setting_unsupported_devices">非対応デバイス</string>
     <string name="setting_theme_hint">テーマ</string>
     <string name="setting_black_theme_hint">ピュアブラックテーマ</string>
+    <string name="setting_post_date">正確な時刻を表示</string>
+    <string name="setting_posting_show_title">投稿時にタイトル入力欄を表示</string>
     <string name="wait_hint">しばらくお待ちください…</string>
     <string name="submitting_hint">送信中…</string>
     <string name="uploading_hint">アップロード中…</string>
@@ -155,8 +157,10 @@
     <string name="confirm_hint">確認</string>
 
     <string name="help_hint">ヘルプ</string>
+    <string name="comments_hint">コメント</string>
     <string name="downloading_hint">ダウンロード中</string>
     <!--===投稿/編集ページのヒント===-->
+    <string name="post_title_hint">タイトル（任意）</string>
     <string name="post_feed_exit_title_hint">終了しますか？</string>
     <string name="post_feed_exit_content_hint">まだ公開されていないコンテンツがあります。本当に終了してもよろしいですか？</string>
     <!--====ブラウザのヒント===-->

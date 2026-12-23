@@ -138,6 +138,7 @@
     <string name="setting_theme_hint">Theme</string>
     <string name="setting_black_theme_hint">Pure black theme</string>
     <string name="setting_post_date">Display precise date</string>
+    <string name="setting_posting_show_title">Show title field when posting</string>
     <!-- ========== 通用状态 ========== -->
     <string name="wait_hint">Please wait…</string>
     <string name="submitting_hint">Submitting…</string>
@@ -161,6 +162,7 @@
     <string name="comments_hint">Comments</string>
     <string name="downloading_hint">Downloading</string>
     <!--===发帖/编辑页提示===-->
+    <string name="post_title_hint">Title (optional)</string>
     <string name="post_feed_exit_title_hint">Do you want exit?</string>
     <string name="post_feed_exit_content_hint">There is still content yet to be published. Are you sure you want to quit?</string>
     <!--====浏览器提示===-->

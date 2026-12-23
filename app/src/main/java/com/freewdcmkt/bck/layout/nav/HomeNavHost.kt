@@ -2,12 +2,16 @@ package com.freewdcmkt.bck.layout.nav
 
 import android.app.Application
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -44,13 +48,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.util.lerp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -70,6 +78,8 @@ import com.freewdcmkt.bck.viewmodel.community.FeedListViewmodel
 import com.freewdcmkt.bck.viewmodel.nav.HomeUiState
 import com.freewdcmkt.bck.viewmodel.nav.HomeViewmodel
 import kotlinx.coroutines.launch
+import kotlin.math.absoluteValue
+
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -109,6 +119,11 @@ fun HomeNavHost(
     val unknownError = stringResource(R.string.unknown_error)
     val listState = rememberLazyListState()
     var fabVisible by remember { mutableStateOf(true) }
+
+    val contentScale by animateFloatAsState(
+        targetValue = if (drawerState.isOpen) 0.95f else 1f,
+        animationSpec = tween(durationMillis = 100), // 缩放动画时长，可调
+    )
     LaunchedEffect(listState) {
         var prevIndex = listState.firstVisibleItemIndex
         var prevOffset = listState.firstVisibleItemScrollOffset
@@ -158,7 +173,7 @@ fun HomeNavHost(
     DismissibleNavigationDrawer(
         drawerState = drawerState,
         drawerContent = {
-            DismissibleDrawerSheet {
+            DismissibleDrawerSheet(Modifier.width(320.dp)) {
                 Me(
                     onToSettings = onToSettings,
                     onToFeedDetail = { id ->
@@ -169,88 +184,96 @@ fun HomeNavHost(
             }
         }
     ) {
-        Scaffold(
-            topBar = {
-                TopAppBar(
-                    scrollBehavior = scrollBehavior,
-                    title = {
-                        Card(
-                            shape = RoundedCornerShape(32.dp),
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(32.dp))
-                                .clickable(onClick = {
-                                    onToSearch()
+        Box(modifier = Modifier
+            .fillMaxWidth()
+            .graphicsLayer {
+                scaleX = contentScale
+                scaleY = contentScale
+                transformOrigin = TransformOrigin(1f, 0.5f)
+            }) {
+            Scaffold(
+                topBar = {
+                    TopAppBar(
+                        scrollBehavior = scrollBehavior,
+                        title = {
+                            Card(
+                                shape = RoundedCornerShape(32.dp),
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(32.dp))
+                                    .clickable(onClick = {
+                                        onToSearch()
+                                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                    })
+
+                                    .fillMaxWidth()
+                            ) {
+                                IconButton(onClick = onToSearch) {
+                                    Icon(
+                                        painter = painterResource(R.drawable.baseline_search_24),
+                                        contentDescription = null
+                                    )
+                                }
+
+                            }
+                        },
+                        actions = {
+                            Row(modifier = Modifier.padding(horizontal = 8.dp)) {
+                                IconButton(onClick = {
+                                    onToNotification()
                                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                })
-
-                                .fillMaxWidth()
-                        ) {
-                            IconButton(onClick = onToSearch) {
-                                Icon(
-                                    painter = painterResource(R.drawable.baseline_search_24),
-                                    contentDescription = null
-                                )
+                                }) {
+                                    NotificationIcon(unreadCount)
+                                }
+                                UserIcon(
+                                    AvatarUrl.userAvatarUrl(uid),
+                                    onClick = { scope.launch { drawerState.open() } })
                             }
 
-                        }
-                    },
-                    actions = {
-                        Row(modifier = Modifier.padding(horizontal = 8.dp)) {
-                            IconButton(onClick = {
-                                onToNotification()
-                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                            }) {
-                                NotificationIcon(unreadCount)
-                            }
-                            UserIcon(
-                                AvatarUrl.userAvatarUrl(uid),
-                                onClick = { scope.launch { drawerState.open() } })
-                        }
-
-                    },
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = Color.Transparent,
-                        scrolledContainerColor = Color.Transparent
+                        },
+                        colors = TopAppBarDefaults.topAppBarColors(
+                            containerColor = Color.Transparent,
+                            scrolledContainerColor = Color.Transparent
+                        )
                     )
-                )
-            },
-            snackbarHost = { SnackbarHost(hostState = snackBarHostState) },
-            floatingActionButton = {
+                },
+                snackbarHost = { SnackbarHost(hostState = snackBarHostState) },
+                floatingActionButton = {
 
-                FloatingActionButton(
-                    onClick = {
-                        onToPostFeed()
-                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                    },
-                    modifier = Modifier.animateFloatingActionButton(
-                        visible = fabVisible,
-                        alignment = Alignment.BottomEnd
-                    )
+                    FloatingActionButton(
+                        onClick = {
+                            onToPostFeed()
+                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                        },
+                        modifier = Modifier.animateFloatingActionButton(
+                            visible = fabVisible,
+                            alignment = Alignment.BottomEnd
+                        )
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.send),
+                            contentDescription = stringResource(R.string.add_post_hint)
+                        )
+                    }
+
+                }
+            ) { innerPadding ->
+
+                Column(
+                    modifier = Modifier
+                        .padding(innerPadding)
+                        .fillMaxSize()
+                        .nestedScroll(scrollBehavior.nestedScrollConnection)
                 ) {
-                    Icon(
-                        painter = painterResource(R.drawable.send),
-                        contentDescription = stringResource(R.string.add_post_hint)
+                    HomeUI(
+                        refreshViewModel = refreshViewModel,
+                        homeViewmodel = viewmodel,
+                        feedListViewmodel = feedListViewmodel,
+                        onToFeedDetail = onToFeedDetail,
+                        onLike = { id -> feedListViewmodel.toggleLike(id) },
+                        onToUserProfile = onToUserProfile,
+                        listState = listState
                     )
                 }
-
-            }
-        ) { innerPadding ->
-
-            Column(
-                modifier = Modifier
-                    .padding(innerPadding)
-                    .fillMaxSize()
-                    .nestedScroll(scrollBehavior.nestedScrollConnection)
-            ) {
-                HomeUI(
-                    refreshViewModel = refreshViewModel,
-                    homeViewmodel = viewmodel,
-                    feedListViewmodel = feedListViewmodel,
-                    onToFeedDetail = onToFeedDetail,
-                    onLike = { id -> feedListViewmodel.toggleLike(id) },
-                    onToUserProfile = onToUserProfile,
-                    listState = listState
-                )
             }
         }
     }
