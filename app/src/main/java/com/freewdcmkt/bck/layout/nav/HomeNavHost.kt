@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridState
+import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.DismissibleDrawerSheet
@@ -117,7 +119,7 @@ fun HomeNavHost(
     val haptic = LocalHapticFeedback.current
 
     val unknownError = stringResource(R.string.unknown_error)
-    val listState = rememberLazyListState()
+    val listState = rememberLazyStaggeredGridState()
     var fabVisible by remember { mutableStateOf(true) }
 
     val contentScale by animateFloatAsState(
@@ -173,7 +175,7 @@ fun HomeNavHost(
     DismissibleNavigationDrawer(
         drawerState = drawerState,
         drawerContent = {
-            DismissibleDrawerSheet(Modifier.width(320.dp)) {
+            DismissibleDrawerSheet {
                 Me(
                     onToSettings = onToSettings,
                     onToFeedDetail = { id ->
@@ -304,7 +306,7 @@ fun HomeNavHost(
 private fun HomeUI(
     modifier: Modifier = Modifier,
     onToFeedDetail: (id: Int) -> Unit,
-    listState: LazyListState,
+    listState: LazyStaggeredGridState,
     onLike: (id: Int) -> Unit,
     onToUserProfile: (uid: Int) -> Unit,
     homeViewmodel: HomeViewmodel,

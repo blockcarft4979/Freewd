@@ -78,6 +78,7 @@ import com.freewdcmkt.bck.components.freewd.UserIcon
 import com.freewdcmkt.bck.data.common.UserInfoData
 import com.freewdcmkt.bck.data.screen.FeedDetailData
 import com.freewdcmkt.bck.util.file.uriToFile
+import com.freewdcmkt.bck.util.showTitleField
 import com.freewdcmkt.bck.viewmodel.community.PostFeedUiState
 import com.freewdcmkt.bck.viewmodel.community.PostFeedViewmodel
 import kotlinx.coroutines.launch
@@ -97,6 +98,8 @@ fun PostFeedLayout(
 
     val uiState by viewmodel.postFeedUiState.collectAsState()
     val uid by UserInfoData.uid.collectAsState()
+    val isShowTitleField by context.showTitleField().collectAsState(initial = false)
+
     val avatar = remember(uid) { AvatarUrl.userAvatarUrl(uid) }
     val unknownError = stringResource(R.string.unknown_error)
     val imgUrl = rememberSaveable { mutableStateOf(feedData?.img ?: "") }
@@ -114,6 +117,22 @@ fun PostFeedLayout(
     var title by rememberSaveable { mutableStateOf(feedData?.title ?: "") }
     var isMarkdown by rememberSaveable { mutableStateOf(feedData?.isMarkdown ?: false) }
     var isAnonymous by rememberSaveable { mutableStateOf(feedData?.uid == 0) }
+    var isShowExitDialog by remember { mutableStateOf(false) }
+
+    if (isShowExitDialog) {
+        FreewdBottomSheetDialog(onDismiss = {
+            isShowExitDialog = false
+        }) { dismissRequest ->
+            FreewdDialogContainer.CommonHint(
+                onDismiss = { dismissRequest() },
+                title = stringResource(R.string.post_feed_exit_title_hint),
+                msg = stringResource(R.string.post_feed_exit_content_hint),
+                cancelText = stringResource(R.string.cancel_hint),
+                confirmText = stringResource(R.string.yes_hint),
+                onConfirm = { onBack() },
+            )
+        }
+    }
 
     val onUploadImg: (File) -> Unit = { file ->
         isUploadingImg.value = true
@@ -130,6 +149,24 @@ fun PostFeedLayout(
             snackBarHostState.showSnackbar(
                 if (newValue) enabledMarkdownHint else disabledMarkdownHint
             )
+        }
+    }
+    val hasUnsavedChanges = remember(
+        feedData,
+        title,
+        message,
+        isMarkdown,
+        isAnonymous,
+        imgUrl.value
+    ) {
+        if (feedData == null) {
+            title.isNotBlank() || message.isNotBlank() || imgUrl.value.isNotBlank()
+        } else {
+            title != (feedData.title ?: "") ||
+                    message != (feedData.msg ?: "") ||
+                    isMarkdown != feedData.isMarkdown ||
+                    isAnonymous != (feedData.uid == 0) ||
+                    imgUrl.value != (feedData.img ?: "")
         }
     }
 
@@ -176,7 +213,13 @@ fun PostFeedLayout(
                     }
                 },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
+                    IconButton(onClick = {
+                        if (hasUnsavedChanges) {
+                            isShowExitDialog = true
+                        } else {
+                            onBack()
+                        }
+                    }) {
                         Icon(
                             painterResource(R.drawable.baseline_arrow_back_24),
                             stringResource(R.string.back_hint)
@@ -238,7 +281,7 @@ fun PostFeedLayout(
                 .padding(horizontal = 15.dp)
                 .fillMaxSize()
         ) {
-            var isShowExitDialog by remember { mutableStateOf(false) }
+
 
             val imagePickerLauncher =
                 rememberLauncherForActivityResult(
@@ -252,41 +295,7 @@ fun PostFeedLayout(
                     }
                 }
 
-            val hasUnsavedChanges = remember(
-                feedData,
-                title,
-                message,
-                isMarkdown,
-                isAnonymous,
-                imgUrl.value
-            ) {
-                if (feedData == null) {
-                    title.isNotBlank() || message.isNotBlank() || imgUrl.value.isNotBlank()
-                } else {
-                    title != (feedData.title ?: "") ||
-                            message != (feedData.msg ?: "") ||
-                            isMarkdown != feedData.isMarkdown ||
-                            isAnonymous != (feedData.uid == 0) ||
-                            imgUrl.value != (feedData.img ?: "")
-                }
-            }
-
             BackHandler(enabled = hasUnsavedChanges) { isShowExitDialog = true }
-
-            if (isShowExitDialog) {
-                FreewdBottomSheetDialog(onDismiss = {
-                    isShowExitDialog = false
-                }) { dismissRequest ->
-                    FreewdDialogContainer.CommonHint(
-                        onDismiss = { dismissRequest() },
-                        title = stringResource(R.string.post_feed_exit_title_hint),
-                        msg = stringResource(R.string.post_feed_exit_content_hint),
-                        cancelText = stringResource(R.string.cancel_hint),
-                        confirmText = stringResource(R.string.yes_hint),
-                        onConfirm = { onBack() },
-                    )
-                }
-            }
 
             // 进入页面自动聚焦正文并弹键盘
             LaunchedEffect(Unit) {
@@ -324,7 +333,7 @@ fun PostFeedLayout(
                         modifier = Modifier.weight(1f)
                     ) {
                         // 标题（可空）
-                        TextField(
+                        if (isShowTitleField || feedData?.title?.isNotBlank() == true) TextField(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .focusRequester(titleFocusRequester),

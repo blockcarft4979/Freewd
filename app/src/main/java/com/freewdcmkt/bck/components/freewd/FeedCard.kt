@@ -3,6 +3,7 @@ package com.freewdcmkt.bck.components.freewd
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -27,6 +28,8 @@ import com.freewdcmkt.bck.data.screen.PostsData
 @Composable
 fun FeedCard(
     feed: PostsData,
+    modifier: Modifier = Modifier,
+    cardPadding: PaddingValues = PaddingValues(vertical = 4.dp, horizontal = 15.dp),
     onClick: (id: Int) -> Unit,
     onLike: (id: Int) -> Unit,
     onClickUserIcon: () -> Unit = {}
@@ -35,7 +38,7 @@ fun FeedCard(
 
     Card(
         shape = RoundedCornerShape(16.dp),
-        modifier = Modifier.padding(vertical = 4.dp, horizontal = 15.dp)
+        modifier = modifier.padding(cardPadding)
     ) {
         Row(
             modifier = Modifier

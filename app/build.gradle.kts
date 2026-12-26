@@ -5,13 +5,13 @@ val localPropertiesFile = rootProject.file("local.properties")
 if (localPropertiesFile.exists()) {
     localProperties.load(localPropertiesFile.inputStream())
 }
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     kotlin("plugin.serialization") version "2.2.10"
     id("kotlin-parcelize")
 }
-
 
 android {
     namespace = "com.freewdcmkt.bck"
@@ -21,17 +21,17 @@ android {
         applicationId = "com.freewdcmkt.bck"
         minSdk = 26
         targetSdk = 36
-        versionCode = 203
-        versionName = "3.17.2"
+        versionCode = 204
+        versionName = "3.17.3"
         androidResources {
             localeFilters += listOf("zh-rCN", "zh-rTW", "ja", "ko")
         }
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
+
     signingConfigs {
         create("release") {
             val envKeystorePath = System.getenv("KEYSTORE_PATH")
-
             if (envKeystorePath != null && envKeystorePath.isNotEmpty()) {
                 storeFile = file(envKeystorePath)
                 storePassword = System.getenv("KEYSTORE_PASSWORD")
@@ -45,6 +45,7 @@ android {
             }
         }
     }
+
     buildTypes {
         release {
             signingConfig = signingConfigs.getByName("release")
@@ -59,24 +60,25 @@ android {
             applicationIdSuffix = ".debug"
         }
     }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
     }
+
     buildFeatures {
         compose = true
     }
-
 }
 
 dependencies {
-    // ===== Compose（BOM 统一版本）=====
+    // ===== Compose =====
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.ui.graphics)
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.compose.foundation)
-    implementation(libs.androidx.compose.material3)   // alpha 覆盖
+    implementation(libs.androidx.compose.material3)
 
     // ===== AndroidX 基础 =====
     implementation(libs.androidx.core.ktx)
@@ -88,7 +90,7 @@ dependencies {
     implementation("androidx.navigation3:navigation3-ui:1.1.5")
     implementation("androidx.lifecycle:lifecycle-viewmodel-navigation3:2.10.0")
 
-    // ===== Lifecycle（统一 2.10.0）=====
+    // ===== Lifecycle =====
     implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.10.0")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.10.0")
 
@@ -121,6 +123,10 @@ dependencies {
     implementation(libs.androidx.foundation)
     implementation(libs.material)
     implementation(libs.androidx.compose.ui.unit)
+
+    // ===== Adaptive 响应式 =====
+    implementation(libs.androidx.compose.material3.adaptive)
+    implementation(libs.androidx.window.core)
 
     // ===== 测试 =====
     testImplementation(libs.junit)
