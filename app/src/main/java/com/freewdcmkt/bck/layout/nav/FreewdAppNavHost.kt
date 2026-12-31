@@ -1,5 +1,6 @@
 package com.freewdcmkt.bck.layout.nav
 
+import android.app.Activity
 import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -19,6 +20,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
@@ -60,9 +62,15 @@ fun FreewdAppNavHost(
     backStack: NavBackStack<NavKey>,
     refreshViewModel: RefreshStateViewModel = viewModel()
 ) {
+    val context = LocalContext.current
+
+    val popBack:()-> Unit = {
+        val activity = context as? Activity
+        if (backStack.size > 1) backStack.removeLastOrNull() else activity?.finish()
+    }
     NavDisplay(
         backStack = backStack,
-        onBack = { backStack.removeLastOrNull() },
+        onBack = { if (backStack.size > 1) backStack.removeLastOrNull() },
         entryDecorators = listOf(
             rememberSaveableStateHolderNavEntryDecorator(),
             rememberViewModelStoreNavEntryDecorator()
@@ -118,15 +126,16 @@ fun FreewdAppNavHost(
                     onToNotification = { backStack.add(NotificationScreen()) },
                     onToSearch = { backStack.add(SearchScreen) },
                     onToSettings = { backStack.add(SettingsScreenData) },
-                    onToUserProfile = { backStack.add(UserProfileScreen(it)) }
-                ) { backStack.add(ChangePasswordScreenData) }
+                    onToUserProfile = { backStack.add(UserProfileScreen(it)) },
+                    onToChangePassword = {backStack.add(ChangePasswordScreenData)}
+                )
             }
 
             entry<SearchScreen> {
                 SearchLayout(
                     onToFeedDetail = { id -> backStack.add(FeedDetailScreenData(id)) },
                     onToUserProfile = { uid -> backStack.add(UserProfileScreen(uid)) },
-                    onBack = { backStack.removeLastOrNull() }
+                    onBack = { popBack() }
                 )
             }
 
@@ -134,7 +143,7 @@ fun FreewdAppNavHost(
                 UserProfileLayout(
                     uid = args.uid,
                     onToFeedDetail = { id -> backStack.add(FeedDetailScreenData(id)) },
-                    onBack = { backStack.removeLastOrNull() }
+                    onBack = { popBack() }
                 )
             }
 
@@ -143,9 +152,9 @@ fun FreewdAppNavHost(
                     args.id,
                     onDeleteFeed = {
                         refreshViewModel.feedRefresh = true
-                        backStack.removeLastOrNull()
+                        popBack()
                     },
-                    onBack = { backStack.removeLastOrNull() },
+                    onBack = { popBack() },
                     onToUserProfile = { backStack.add(UserProfileScreen(it)) },
                     onToEdit = {
                         backStack.removeLastOrNull()
@@ -155,7 +164,7 @@ fun FreewdAppNavHost(
             }
 
             entry<BrowserScreenData> { args ->
-                BrowserLayout(args.url, onBack = { backStack.removeLastOrNull() })
+                BrowserLayout(args.url, onBack = { popBack() })
             }
 
             entry<PostFeedScreen> { args ->
@@ -163,9 +172,9 @@ fun FreewdAppNavHost(
                     feedData = args.data,
                     onUploaded = {
                         refreshViewModel.feedRefresh = true
-                        backStack.removeLastOrNull()
+                        popBack()
                     },
-                    onBack = { backStack.removeLastOrNull() }
+                    onBack = { popBack() }
                 )
             }
 
@@ -174,7 +183,7 @@ fun FreewdAppNavHost(
                     onToFeedDetail = { id ->
                         backStack.add(FeedDetailScreenData(id = id))
                     },
-                    onBack = { backStack.removeLastOrNull() }
+                    onBack = { popBack()}
                 )
             }
             entry<ChangePasswordScreenData> { ChangePasswordHost(onChangedPassword = { backStack.removeLastOrNull() }) }

@@ -138,6 +138,7 @@
     <!-- ========== 공통 상태 ========== -->
     <string name="setting_post_date">정확한 시간을 표시</string>
     <string name="setting_posting_show_title">게시 시 제목 입력란 표시</string>
+    <string name="setting_privacy_settings_hint">개인정보</string>
     <string name="wait_hint">기다려 주세요…</string>
     <string name="submitting_hint">제출 중…</string>
     <string name="uploading_hint">업로드 중…</string>
@@ -164,4 +165,5 @@
     <!--====브라우저 힌트===-->
     <string name="browser_download_confirm">다운로드하시겠습니까?</string>
     <string name="browser_download_confirm_content">이 파일이 안전한지 확인할 수 없습니다. 신중하게 진행해 주세요</string>
+    <string name="setting_privacy_hint">개인정보 설정</string>
 </resources>

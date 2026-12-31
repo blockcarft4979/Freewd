@@ -14,7 +14,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.net.toUri
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -77,8 +77,42 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onNewIntent(intent: Intent, caller: ComponentCaller) {
-        onNewIntent(intent)
+        super.onNewIntent(intent, caller)
+        setIntent(intent)
+        dynamicIntentUrl.value = intent.data?.toString()
     }
+}
+
+/**
+ * 解析帖子深链：
+ * - 旧版 hash：https://bbs.freewd.top/#/post/123
+ * - 新版页面：https://bbs.freewd.top/post.html?id=123
+ * - 路径式：  https://bbs.freewd.top/post/123
+ */
+internal fun parsePostIdFromDeepLink(url: String?): Int? {
+    if (url.isNullOrBlank()) return null
+    val uri = url.toUri()
+    if (!uri.host.equals("bbs.freewd.top", ignoreCase = true)) return null
+
+    fun positiveId(raw: String?): Int? = raw?.trim()?.toIntOrNull()?.takeIf { it > 0 }
+
+    val fragment = uri.fragment.orEmpty().substringBefore('?')
+    val fragmentSegments = fragment.split('/').filter { it.isNotEmpty() }
+    if (fragmentSegments.size >= 2 && fragmentSegments[0] == "post") {
+        return positiveId(fragmentSegments[1])
+    }
+
+    val pathSegments = uri.path.orEmpty().split('/').filter { it.isNotEmpty() }
+    if (pathSegments.isNotEmpty()) {
+        val last = pathSegments.last()
+        if (last == "post.html" || last == "post") {
+            return positiveId(uri.getQueryParameter("id"))
+        }
+        if (pathSegments.size >= 2 && pathSegments[pathSegments.size - 2] == "post") {
+            return positiveId(last)
+        }
+    }
+    return null
 }
 
 @Composable
@@ -95,64 +129,61 @@ fun MainLayout(
 
     val loginState by viewmodel.loginState.collectAsState()
     val backStack = rememberNavBackStack(EmptyScreenData)
-    val pendingDeepLink = remember { mutableStateOf<Int?>(null) }
+    val pendingDeepLink = rememberSaveable { mutableStateOf<Int?>(null) }
 
-    // 1. 解析 URL → pendingDeepLink（保持原样）
+    // 1. 解析 URL → pendingDeepLink
     LaunchedEffect(deepLinkUrl) {
         if (deepLinkUrl == null) return@LaunchedEffect
-        val uri = deepLinkUrl.toUri()
-        if (uri.host == "bbs.freewd.top") {
-            val fragment = uri.fragment
-            if (!fragment.isNullOrEmpty()) {
-                val segments = fragment.split("/").filter { it.isNotEmpty() }
-                if (segments.size >= 2 && segments[0] == "post") {
-                    segments[1].toIntOrNull()?.let { pendingDeepLink.value = it }
-                }
-            }
-        }
+        parsePostIdFromDeepLink(deepLinkUrl)?.let { pendingDeepLink.value = it }
         onDeepLinkConsumed()
     }
 
-    // 2. ✅ 登录态变化时才重建 backStack（不再每次重组执行）
-    LaunchedEffect(loginState) {
-        Log.d("LOGIN STATE", "state = $loginState, stack = ${backStack.toList()}")
+    // 2. 登录态 + 待处理深链统一处理：
+    //    - 登录/登出时把堆栈切到首页或登录页；
+    //    - 深链不再要求“当前必须停在首页”：在任意页面收到深链都直接打开目标帖子，
+    //      否则在详情/个人主页等页面点链接会停留在原页面，要返回首页后才会跳转。
+    LaunchedEffect(loginState, pendingDeepLink.value) {
+        Log.d("DEEP LINK", "state = $loginState, pending = ${pendingDeepLink.value}, stack = ${backStack.toList()}")
         when (loginState) {
-            is LoginState.Loading -> Unit
-            is LoginState.LoggedIn -> {
-                if (backStack.lastOrNull() !is HomeScreenData) {
-                    backStack.clear()
-                    backStack.add(HomeScreenData)
-                }
-            }
+            is LoginState.Loading -> return@LaunchedEffect
+
             is LoginState.LoggedOut -> {
+                // 保留 pendingDeepLink：登录成功后继续跳转
                 if (backStack.lastOrNull() !is AuthScreenData) {
                     backStack.clear()
                     backStack.add(AuthScreenData)
                 }
             }
-        }
-    }
 
-    // 3. 深链接：等堆栈就绪（lastOrNull 是 Home）后再消费
-    val currentTop = backStack.lastOrNull()
-    LaunchedEffect(pendingDeepLink.value, loginState, currentTop) {
-        if (loginState !is LoginState.LoggedIn) return@LaunchedEffect
-        if (currentTop !is HomeScreenData) return@LaunchedEffect
+            is LoginState.LoggedIn -> {
+                val top = backStack.lastOrNull()
+                if (top == null || top is EmptyScreenData || top is AuthScreenData) {
+                    backStack.clear()
+                    backStack.add(HomeScreenData)
+                }
 
-        val id = pendingDeepLink.value ?: return@LaunchedEffect
-        pendingDeepLink.value = null
+                val id = pendingDeepLink.value ?: return@LaunchedEffect
+                pendingDeepLink.value = null
 
-        val target = FeedDetailScreenData(id)
-        if (backStack.lastOrNull() == target) return@LaunchedEffect
+                val target = FeedDetailScreenData(id)
+                if (backStack.lastOrNull() == target) return@LaunchedEffect
 
-        val existingIndex = backStack.indexOfLast { it == target }
-        if (existingIndex >= 0) {
-            repeat(backStack.size - 1 - existingIndex) {
-                backStack.removeLastOrNull()
+                // 栈底没有首页时（如刚登录完），补一个首页，保证按返回能回到首页
+                if (backStack.none { it is HomeScreenData }) {
+                    backStack.clear()
+                    backStack.add(HomeScreenData)
+                }
+
+                val existingIndex = backStack.indexOfLast { it == target }
+                if (existingIndex >= 0) {
+                    while (backStack.lastIndex > existingIndex) {
+                        backStack.removeLastOrNull()
+                    }
+                } else {
+                    backStack.add(target)
+                }
             }
-            return@LaunchedEffect
         }
-        backStack.add(target)
     }
 
     FreewdAppNavHost(backStack = backStack)

@@ -1,6 +1,7 @@
 package com.freewdcmkt.bck.api
 
 private const val WEB_BASE = "https://community.freewd.top/"
+private const val BBS_BASE = "https://bbs.freewd.top/"
 
 object Link {
     const val FEED_LINK = "https://bbs.freewd.top/#/post/"
@@ -12,6 +13,10 @@ object Link {
         const val AGREEMENT = "${DOCUMENT}agreement"
         const val FAQ_URL = "${DOCUMENT}faq"
 
+    }
+
+    object ExternalUrl {
+        const val PRIVACY_SETTINGS = "${BBS_BASE}privacy_settings?inapp=1"
     }
 }
 

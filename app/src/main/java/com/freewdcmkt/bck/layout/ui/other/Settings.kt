@@ -4,6 +4,7 @@ import android.os.Build
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -15,10 +16,8 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -49,11 +48,12 @@ fun Settings(onToAboutApp: () -> Unit, onToBrowser: (url: String) -> Unit) {
     val showTitleField by context.showTitleField().collectAsState(initial = false)
     val scope = rememberCoroutineScope()
     val dynamicColorSupported = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+    val paddingValues = PaddingValues(horizontal = 16.dp, vertical = 6.dp)
 
 //    LaunchedEffect(Unit) {
 //        onToBrowser("https://bbs.freewd.top/")
 //    }
-    var testValue by remember { mutableStateOf(false) }
+    //   var testValue by remember { mutableStateOf(false) }
     Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.settings_hint)) }) }) { innerPadding ->
         Column(
             modifier = Modifier
@@ -62,13 +62,22 @@ fun Settings(onToAboutApp: () -> Unit, onToBrowser: (url: String) -> Unit) {
                 .verticalScroll(rememberScrollState()),
 
             ) {
+            SettingText(stringResource(R.string.setting_privacy_hint))
+            CommonItemCard() {
+                ItemCard(
+                    onClick = { onToBrowser(Link.ExternalUrl.PRIVACY_SETTINGS) },
+                    icon = R.drawable.person_lock,
+                    name = stringResource(R.string.setting_privacy_settings_hint)
+                )
+
+            }
             SettingText(stringResource(R.string.post_hint))
-            CommonItemCard(modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) {
-               FreewdSwitch(
-                   stringResource(R.string.setting_posting_show_title),
-                   checked = showTitleField,
-                   onCheckedChange = { scope.launch { context.setShowTitleField(it) } },
-               )
+            CommonItemCard(modifier = Modifier.padding(paddingValues)) {
+                FreewdSwitch(
+                    stringResource(R.string.setting_posting_show_title),
+                    checked = showTitleField,
+                    onCheckedChange = { scope.launch { context.setShowTitleField(it) } },
+                )
                 FreewdSwitch(
                     stringResource(R.string.setting_post_date),
                     checked = showPreciseDate,
@@ -76,7 +85,7 @@ fun Settings(onToAboutApp: () -> Unit, onToBrowser: (url: String) -> Unit) {
                     onCheckedChange = { scope.launch { context.setShowPreciseTime(it) } })
             }
             SettingText(stringResource(R.string.setting_theme_hint))
-            CommonItemCard(modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) {
+            CommonItemCard(modifier = Modifier.padding(paddingValues)) {
                 FreewdSwitch(
                     stringResource(R.string.setting_enable_dynamic_hint),
                     checked = enabledDynamicColors && dynamicColorSupported,

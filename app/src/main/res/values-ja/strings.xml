@@ -136,6 +136,8 @@
     <string name="setting_black_theme_hint">ピュアブラックテーマ</string>
     <string name="setting_post_date">正確な時刻を表示</string>
     <string name="setting_posting_show_title">投稿時にタイトル入力欄を表示</string>
+    <string name="setting_privacy_hint">プライバシー</string>
+    <string name="setting_privacy_settings_hint">プライバシー設定</string>
     <string name="wait_hint">しばらくお待ちください…</string>
     <string name="submitting_hint">送信中…</string>
     <string name="uploading_hint">アップロード中…</string>
