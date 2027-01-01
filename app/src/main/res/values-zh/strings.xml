@@ -143,6 +143,7 @@
     <string name="data_error_hint">数据解析失败，请重试。</string>
     <string name="user_edit_bio_hint">修改个性签名</string>
     <string name="user_no_bio_hint">该用户很懒，什么都没写</string>
+    <string name="save_to_album_permission_required">需要存储权限</string>
     <string name="setting_enable_dynamic_hint">动态取色</string>
     <string name="setting_theme_hint">主题</string>
     <!-- ========== 帖子详情操作失败提示 ========== -->
@@ -164,4 +165,6 @@
     <string name="post_title_hint">标题（选填）</string>
     <string name="post_feed_exit_title_hint">要退出吗？</string>
     <string name="setting_privacy_hint">隐私</string>
+    <string name="save_to_album_success">已保存至相册</string>
+    <string name="save_to_album_failed">保存失败</string>
 </resources>

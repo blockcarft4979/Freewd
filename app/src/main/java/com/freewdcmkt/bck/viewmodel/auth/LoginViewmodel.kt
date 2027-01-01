@@ -3,7 +3,7 @@ package com.freewdcmkt.bck.viewmodel.auth
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.freewdcmkt.bck.data.request.LoginRequestData
+import com.freewdcmkt.bck.data.screen.LoginRequestData
 import com.freewdcmkt.bck.util.UserInfoManager
 import com.freewdcmkt.bck.util.network.ApiResult
 import com.freewdcmkt.bck.util.network.RetroV2Client

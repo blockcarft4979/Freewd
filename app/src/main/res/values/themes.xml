@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <style name="Theme.Freewd社区" parent="android:Theme.Material.Light.NoActionBar" />
+    <style name="Theme.Freewd" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:colorPrimary">#0067C0</item>
+    </style>
+
 </resources>

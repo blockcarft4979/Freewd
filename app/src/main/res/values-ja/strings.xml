@@ -146,6 +146,7 @@
     <string name="data_error_hint">データの読み取りに失敗しました。もう一度お試しください</string>
     <string name="user_edit_bio_hint">自己紹介を編集</string>
     <string name="user_no_bio_hint">このユーザーは怠け者で、何も書いていません</string>
+    <string name="save_to_album_permission_required">画像を保存するにはストレージ権限が必要です</string>
     <string name="setting_enable_dynamic_hint">ダイナミックカラー</string>
     <!-- ========== Feed 詳細の操作失敗 ========== -->
     <string name="feed_markdown_hint">これはMarkdown投稿です</string>
@@ -168,4 +169,6 @@
     <!--====ブラウザのヒント===-->
     <string name="browser_download_confirm">ダウンロードしますか？</string>
     <string name="browser_download_confirm_content">このファイルが安全かどうか確認できません。慎重に進めてください</string>
+    <string name="save_to_album_success">アルバムに保存しました</string>
+    <string name="save_to_album_failed">保存に失敗しました</string>
 </resources>

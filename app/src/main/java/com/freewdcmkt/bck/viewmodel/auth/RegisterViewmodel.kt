@@ -2,8 +2,8 @@ package com.freewdcmkt.bck.viewmodel.auth
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.freewdcmkt.bck.data.request.RegisterRequestData
-import com.freewdcmkt.bck.data.request.SendAuthCodeRequestData
+import com.freewdcmkt.bck.data.screen.RegisterRequestData
+import com.freewdcmkt.bck.data.screen.SendAuthCodeRequestData
 import com.freewdcmkt.bck.util.UserInfoManager
 import com.freewdcmkt.bck.util.network.ApiResult
 import com.freewdcmkt.bck.util.network.RetroV2Client
@@ -71,7 +71,13 @@ class RegisterViewmodel : ViewModel() {
     fun register(qq: String, password: String, code: String) {
         _registerUiState.value = RegisterUiState.Loading
         viewModelScope.launch {
-            val result = safeApiCall {  RetroV2Client.apiService.register(RegisterRequestData(qq, password, code)) }
+            val result = safeApiCall {  RetroV2Client.apiService.register(
+                RegisterRequestData(
+                    qq,
+                    password,
+                    code
+                )
+            ) }
             when (result) {
                 is ApiResult.Success -> {
                     val loginData = result.data

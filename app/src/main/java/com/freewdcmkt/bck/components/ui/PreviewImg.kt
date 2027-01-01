@@ -1,8 +1,19 @@
 package com.freewdcmkt.bck.components.ui
 
+import android.Manifest
+import android.content.ContentValues
+import android.content.Context
+import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.media.MediaScannerConnection
+import android.os.Build
+import android.os.Environment
+import android.provider.MediaStore
+import android.widget.Toast
 import androidx.activity.compose.PredictiveBackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
@@ -16,13 +27,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.isSpecified
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
@@ -32,17 +44,26 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
+import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import coil3.compose.SubcomposeAsyncImage
+import coil3.imageLoader
 import coil3.request.ImageRequest
+import coil3.request.SuccessResult
 import coil3.request.allowHardware
 import coil3.size.Precision
+import coil3.toBitmap
 import com.freewdcmkt.bck.R
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import net.engawapg.lib.zoomable.rememberZoomState
 import net.engawapg.lib.zoomable.zoomable
+import java.io.File
+import java.io.FileOutputStream
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -52,8 +73,14 @@ fun PreviewImgUi(url: String, onDismiss: () -> Unit) {
     val context = LocalContext.current
     val zoomState = rememberZoomState()
     val scale = zoomState.scale
+    val scope = rememberCoroutineScope()
+    var isSaving by remember { mutableStateOf(false) }
 
-    // ============ 高清加载：按「窗口宽 × 最大缩放倍率」取图 ============
+    // === 国际化字符串 ===
+    val successMsg = stringResource(R.string.save_to_album_success)
+    val failedMsg = stringResource(R.string.save_to_album_failed)
+    val permissionMsg = stringResource(R.string.save_to_album_permission_required)
+
     val containerSize = LocalWindowInfo.current.containerSize
     val maxScale = 3f
     val targetWidth = remember(containerSize.width) {
@@ -69,21 +96,38 @@ fun PreviewImgUi(url: String, onDismiss: () -> Unit) {
             .build()
     }
 
+    // 保存逻辑封装，避免重复代码
+    fun doSave() {
+        if (isSaving) return
+        scope.launch {
+            isSaving = true
+            val ok = saveImageToGallery(context, url)
+            isSaving = false
+            Toast.makeText(context, if (ok) successMsg else failedMsg, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    // Android 9 (API 28) 及以下需要动态申请 WRITE_EXTERNAL_STORAGE
+    val permissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { isGranted ->
+        if (isGranted) {
+            doSave()
+        } else {
+            Toast.makeText(context, permissionMsg, Toast.LENGTH_SHORT).show()
+        }
+    }
+
     Dialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(
             usePlatformDefaultWidth = false,
             decorFitsSystemWindows = false,
-            // dismissOnBackPress 保持默认 true：
-            // - 未放大：PredictiveBackHandler 接管，走自定义动画
-            // - 已放大：PredictiveBackHandler 禁用，系统默认直接关闭
         )
     ) {
-        // 以下都在 Dialog 自己的窗口里，PredictiveBackHandler 会绑定到 Dialog 的 dispatcher
         val view = LocalView.current
         var backProgress by remember { mutableFloatStateOf(0f) }
 
-        // 1. 关闭平台窗口默认动画，避免和预测性返回动画打架
         LaunchedEffect(Unit) {
             (view.parent as? DialogWindowProvider)?.window?.let { window ->
                 window.setWindowAnimations(0)
@@ -91,7 +135,6 @@ fun PreviewImgUi(url: String, onDismiss: () -> Unit) {
             }
         }
 
-        // 2. 全屏沉浸式：隐藏系统栏，边缘滑动临时唤出
         DisposableEffect(Unit) {
             val window = (view.parent as? DialogWindowProvider)?.window
             val controller = window?.let {
@@ -107,9 +150,6 @@ fun PreviewImgUi(url: String, onDismiss: () -> Unit) {
             }
         }
 
-        // 3. 预测性返回
-        //    scale <= 1f：驱动退出动画（背景淡出 + 图片微缩）
-        //    scale > 1f：禁用，让 zoomable 的平移手势优先；同时系统默认 dismissOnBackPress 兜底
         PredictiveBackHandler(enabled = scale <= 1f) { progress ->
             try {
                 progress.collect { event ->
@@ -117,12 +157,10 @@ fun PreviewImgUi(url: String, onDismiss: () -> Unit) {
                 }
                 onDismiss()
             } catch (e: CancellationException) {
-                // 手势取消（用户滑回），恢复原位
                 backProgress = 0f
             }
         }
 
-        // ============ UI ============
         val bgAlpha = (1f - backProgress * 1.3f).coerceIn(0f, 1f)
         val exitScale = 1f - backProgress * 0.15f
 
@@ -130,11 +168,24 @@ fun PreviewImgUi(url: String, onDismiss: () -> Unit) {
             modifier = Modifier
                 .fillMaxSize()
                 .background(Color.Black.copy(alpha = bgAlpha))
-                .pointerInput(Unit) {
-                    detectTapGestures(
-                        onTap = { if (scale <= 1f) onDismiss() }
-                    )
-                },
+//                .pointerInput(scale) {
+//                    detectTapGestures(
+//                        onTap = { if (scale <= 1f) onDismiss() },
+//                        onLongPress = {
+//                            val needPermission = Build.VERSION.SDK_INT <= Build.VERSION_CODES.P
+//                            if (needPermission &&
+//                                ContextCompat.checkSelfPermission(
+//                                    context, Manifest.permission.WRITE_EXTERNAL_STORAGE
+//                                ) != PackageManager.PERMISSION_GRANTED
+//                            ) {
+//                                permissionLauncher.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+//                            } else {
+//                                doSave()
+//                            }
+//                        }
+//                    )
+//                },
+            ,
             contentAlignment = Alignment.Center
         ) {
             SubcomposeAsyncImage(
@@ -144,19 +195,39 @@ fun PreviewImgUi(url: String, onDismiss: () -> Unit) {
                 filterQuality = FilterQuality.High,
                 modifier = Modifier
                     .fillMaxSize()
-                    // 外层 graphicsLayer：退出动画整体缩放（中心点）
                     .graphicsLayer {
                         scaleX = exitScale
                         scaleY = exitScale
                     }
-                    // 内层 zoomable：用户双指缩放 / 平移
-                    .zoomable(zoomState),
+                    .zoomable(
+                        zoomState,
+                        onTap = {
+                            // 实时读 zoomState.scale，而不是捕获的 scale
+                            if (zoomState.scale <= 1f) onDismiss()
+                        },
+                        onLongPress = {
+                            val needPermission = Build.VERSION.SDK_INT <= Build.VERSION_CODES.P
+                            if (needPermission &&
+                                ContextCompat.checkSelfPermission(
+                                    context, Manifest.permission.WRITE_EXTERNAL_STORAGE
+                                ) != PackageManager.PERMISSION_GRANTED
+                            ) {
+                                permissionLauncher.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                            } else {
+                                doSave()
+                            }
+                        }),
                 loading = {
                     Box(
                         modifier = Modifier.fillMaxSize(),
                         contentAlignment = Alignment.Center
                     ) {
                         LoadingIndicator(modifier = Modifier.size(48.dp))
+                    }
+                },
+                onSuccess = { state ->
+                    state.painter.intrinsicSize.takeIf { it.isSpecified }?.let {
+                        zoomState.setContentSize(it)
                     }
                 },
                 error = {
@@ -172,5 +243,60 @@ fun PreviewImgUi(url: String, onDismiss: () -> Unit) {
                 }
             )
         }
+    }
+}
+
+suspend fun saveImageToGallery(
+    context: Context,
+    imageUrl: String
+): Boolean = withContext(Dispatchers.IO) {
+    try {
+        // 1. 用 Coil 下载原图
+        val request = ImageRequest.Builder(context)
+            .data(imageUrl)
+            .allowHardware(false)   // 必须关闭硬件加速，否则 toBitmap() 可能失败
+            .build()
+        val result = context.imageLoader.execute(request)
+        val bitmap = (result as? SuccessResult)?.image?.toBitmap() ?: return@withContext false
+
+        val fileName = "IMG_${System.currentTimeMillis()}.jpg"
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            // Android 10+：通过 MediaStore 写入，无需权限
+            val values = ContentValues().apply {
+                put(MediaStore.Images.Media.DISPLAY_NAME, fileName)
+                put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg")
+                put(
+                    MediaStore.Images.Media.RELATIVE_PATH,
+                    "${Environment.DIRECTORY_PICTURES}/Freewd"
+                )
+            }
+            val uri = context.contentResolver.insert(
+                MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values
+            ) ?: return@withContext false
+            context.contentResolver.openOutputStream(uri)?.use { out ->
+                bitmap.compress(Bitmap.CompressFormat.JPEG, 95, out)
+            }
+        } else {
+            // Android 9 及以下：写入公共 Pictures 目录（需 WRITE_EXTERNAL_STORAGE 权限）
+            val dir =
+                Environment.getExternalStoragePublicDirectory("${Environment.DIRECTORY_PICTURES}/Freewd")
+            if (!dir.exists()) dir.mkdirs()
+            val file = File(dir, fileName)
+            FileOutputStream(file).use { out ->
+                bitmap.compress(Bitmap.CompressFormat.JPEG, 95, out)
+            }
+            // 必须通知媒体库扫描，否则系统相册不会立刻显示
+            MediaScannerConnection.scanFile(
+                context,
+                arrayOf(file.absolutePath),
+                arrayOf("image/jpeg"),
+                null
+            )
+        }
+        true
+    } catch (e: Exception) {
+        e.printStackTrace()
+        false
     }
 }

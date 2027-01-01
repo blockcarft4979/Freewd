@@ -132,6 +132,7 @@
     <!-- ========== 通用狀態 ========== -->
     <string name="user_edit_bio_hint">修改個人簽名</string>
     <string name="user_no_bio_hint">該使用者很懶，什麼都沒寫</string>
+    <string name="save_to_album_permission_required">需要儲存權限才能儲存圖片</string>
     <string name="setting_enable_dynamic_hint">動態色彩</string>
     <string name="setting_unsupported_devices">不支援的裝置 :(</string>
     <string name="setting_theme_hint">主題</string>
@@ -167,5 +168,7 @@
     <string name="browser_download_confirm">確定要下載嗎？</string>
     <string name="browser_download_confirm_content">我們無法確認此檔案是否安全，請謹慎操作</string>
     <string name="setting_privacy_hint">隱私</string>
+    <string name="save_to_album_success">已儲存至相簿</string>
+    <string name="save_to_album_failed">儲存失敗</string>
 
 </resources>

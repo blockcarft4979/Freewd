@@ -131,7 +131,11 @@
     <string name="user_my_posts_hint">My posts</string>
     <string name="user_edit_bio_hint">Edit bio</string>
     <string name="user_no_bio_hint">This user was lazy and didn\'t write anything</string>
+    <!-- ========= 图片预览 ===== -->
 
+    <string name="save_to_album_success">Saved to album</string>
+    <string name="save_to_album_failed">Save failed</string>
+    <string name="save_to_album_permission_required">Storage permission is require</string>
     <!-- ========== 通用状态 ========== -->
     <string name="setting_enable_dynamic_hint">Dynamic Color</string>
     <string name="setting_unsupported_devices">Unsupported device:(</string>

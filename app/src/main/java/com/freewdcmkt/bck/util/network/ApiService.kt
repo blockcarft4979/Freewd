@@ -3,9 +3,6 @@ package com.freewdcmkt.bck.util.network
 import com.freewdcmkt.bck.api.RetroApi
 import com.freewdcmkt.bck.data.ApiResponse
 import com.freewdcmkt.bck.data.BaseData
-import com.freewdcmkt.bck.data.request.LoginRequestData
-import com.freewdcmkt.bck.data.request.RegisterRequestData
-import com.freewdcmkt.bck.data.request.SendAuthCodeRequestData
 import com.freewdcmkt.bck.data.screen.ChangePasswordRequestData
 import com.freewdcmkt.bck.data.screen.CheckInData
 import com.freewdcmkt.bck.data.screen.FeedData
@@ -13,11 +10,14 @@ import com.freewdcmkt.bck.data.screen.FeedDetailData
 import com.freewdcmkt.bck.data.screen.HomeData
 import com.freewdcmkt.bck.data.screen.LikeResult
 import com.freewdcmkt.bck.data.screen.LoginData
+import com.freewdcmkt.bck.data.screen.LoginRequestData
 import com.freewdcmkt.bck.data.screen.NotificationDataList
 import com.freewdcmkt.bck.data.screen.PostFeedData
 import com.freewdcmkt.bck.data.screen.PostFeedRequestData
+import com.freewdcmkt.bck.data.screen.RegisterRequestData
 import com.freewdcmkt.bck.data.screen.ReplyFeedData
 import com.freewdcmkt.bck.data.screen.SearchUsersData
+import com.freewdcmkt.bck.data.screen.SendAuthCodeRequestData
 import com.freewdcmkt.bck.data.screen.SubmitPasswordRequestData
 import com.freewdcmkt.bck.data.screen.UpdateBioData
 import com.freewdcmkt.bck.data.screen.UploadImgData

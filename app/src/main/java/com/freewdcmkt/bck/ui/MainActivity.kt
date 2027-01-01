@@ -1,8 +1,9 @@
-package com.freewdcmkt.bck.layout.main
+package com.freewdcmkt.bck.ui
 
 import android.app.Application
 import android.app.ComponentCaller
 import android.content.Intent
+import android.graphics.Color
 import android.os.Bundle
 import android.util.Log
 import androidx.activity.ComponentActivity
@@ -45,8 +46,8 @@ class MainActivity : ComponentActivity() {
         // 状态栏透明 scrim，避免 API 35+ 灰色保护层
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.auto(
-                android.graphics.Color.TRANSPARENT,
-                android.graphics.Color.TRANSPARENT
+                Color.TRANSPARENT,
+                Color.TRANSPARENT
             )
         )
 

@@ -5,3 +5,8 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data object RegisterScreenData: NavKey
+@Serializable
+data class RegisterRequestData(val qq: String, val password: String, val code: String) {
+}
+@Serializable
+data class SendAuthCodeRequestData(val qq: String)
