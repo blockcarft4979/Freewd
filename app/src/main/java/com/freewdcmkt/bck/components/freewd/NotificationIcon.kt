@@ -16,7 +16,7 @@ fun NotificationIcon(count: Int) {
             if (count > 0) {
                 Badge {
                     Text(
-                        text = if (count < 9) count.toString() else "9+"
+                        text = if (count < 99) count.toString() else "99+"
                     )
                 }
             }

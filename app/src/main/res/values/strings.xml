@@ -140,6 +140,18 @@
     <string name="setting_enable_dynamic_hint">Dynamic Color</string>
     <string name="setting_unsupported_devices">Unsupported device:(</string>
     <string name="setting_theme_hint">Theme</string>
+    <string name="setting_appearance_hint">Appearance</string>
+    <string name="setting_appearance_system">Follow system</string>
+    <string name="setting_appearance_light">Light</string>
+    <string name="setting_appearance_dark">Dark</string>
+    <string name="setting_language_hint">Language</string>
+    <string name="setting_language_title">App language</string>
+    <string name="language_follow_system">Follow system</string>
+    <string name="language_zh_cn">简体中文</string>
+    <string name="language_zh_tw">繁體中文</string>
+    <string name="language_en">English</string>
+    <string name="language_ja">日本語</string>
+    <string name="language_ko">한국어</string>
     <string name="setting_black_theme_hint">Pure black theme</string>
     <string name="setting_post_date">Display precise date</string>
     <string name="setting_posting_show_title">Show title field when posting</string>
@@ -174,4 +186,9 @@
     <!--====浏览器提示===-->
     <string name="browser_download_confirm">Comfirm the download?</string>
     <string name="browser_download_confirm_content">We cannot confirm whether this file is secure; please proceed with caution</string>
+
+    <!-- ========== 启动图 ========== -->
+    <string name="setting_general_hint">General</string>
+    <string name="setting_launch_screen_hint">Show launch screen</string>
+    <string name="launch_welcome_hint">Welcome to Freewd Community</string>
 </resources>

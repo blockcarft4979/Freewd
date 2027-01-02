@@ -21,8 +21,8 @@ android {
         applicationId = "com.freewdcmkt.bck"
         minSdk = 26
         targetSdk = 36
-        versionCode = 206
-        versionName = "3.18.1"
+        versionCode = 207
+        versionName = "3.18.2"
         androidResources {
             localeFilters += listOf("zh-rCN", "zh-rTW", "ja", "ko")
         }

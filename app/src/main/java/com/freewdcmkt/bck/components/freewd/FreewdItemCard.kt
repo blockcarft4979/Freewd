@@ -45,6 +45,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -53,6 +54,7 @@ import com.freewdcmkt.bck.R
 import com.freewdcmkt.bck.api.AvatarUrl
 import com.freewdcmkt.bck.components.ui.PreviewImgUi
 import com.freewdcmkt.bck.data.screen.FeedReplyData
+import java.util.Locale
 
 @Composable
 fun ItemCard(
@@ -60,7 +62,8 @@ fun ItemCard(
     icon: Int? = null,
     name: String,
     color: Color? = null,
-    isShowArrow: Boolean = true
+    isShowArrow: Boolean = true,
+    summary: String? = null
 ) {
     val haptic = LocalHapticFeedback.current
     Card(
@@ -98,6 +101,17 @@ fun ItemCard(
                 modifier = Modifier.weight(1f),
                 style = MaterialTheme.typography.bodyLarge
             )
+
+            if (!summary.isNullOrEmpty()) {
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    text = summary,
+                    color = color ?: MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodyMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
 
             // 箭头只需要 size，不需要 weight
             if (isShowArrow) Icon(
@@ -184,58 +198,57 @@ fun ImageCard(
     PreviewImgUi(previewUrl ?: "", onDismiss = { previewUrl = null })
 }
 
+
+private data class ExpStage(val level: String, val maxExp: Int)
+
+private val ExpStages = listOf(
+    ExpStage("Lv 1", 200),
+    ExpStage("Lv 2", 1_500),
+    ExpStage("Lv 3", 4_500),
+    ExpStage("Lv 4", 10_800),
+    ExpStage("Lv 5", 28_000),
+    ExpStage("Lv 6", 28_800),
+)
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun ExpCard(exp: Int) {
-    val maxExp = when {
-        exp in 0..<200 -> 200f
-        exp < 1500 -> 1500f
-        exp < 4500 -> 4500f
-        exp < 10800 -> 10800f
-        exp < 28000 -> 28800f
-        else -> 28800f
-    }
-    val level = when {
-        exp in 0..<200 -> "Lv 1"
-        exp < 1500 -> "Lv 2"
-        exp < 4500 -> "Lv 3"
-        exp < 10800 -> "Lv 4"
-        exp < 28000 -> "Lv 5"
-        else -> "Lv 6"
-    }
+    val safeExp = exp.coerceAtLeast(0)
+    val stage = ExpStages.firstOrNull { safeExp < it.maxExp } ?: ExpStages.last()
+    val progress = (safeExp.toFloat() / stage.maxExp).coerceIn(0f, 1f)
+    val percentText = String.format(Locale.US, "%.2f%%", progress * 100)
 
-    Card(shape = RoundedCornerShape(16.dp), modifier = Modifier.padding(horizontal = 15.dp)) {
+    Card(
+        shape = RoundedCornerShape(16.dp),
+        modifier = Modifier.padding(horizontal = 15.dp)
+    ) {
         Column(
             modifier = Modifier
-                .padding(15.dp)
                 .fillMaxWidth()
+                .padding(15.dp)
         ) {
-            Spacer(modifier = Modifier.height(4.dp))
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                LinearWavyProgressIndicator(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f),
-                    color = MaterialTheme.colorScheme.primary,
-                    trackColor = MaterialTheme.colorScheme.primary.copy(0.5f),
-                    progress = { exp / maxExp },
-                    amplitude = { 1.4f }
-                )
-                LevelText("${(exp / maxExp * 100).toInt()}%")
-            }
-
-            Spacer(modifier = Modifier.height(8.dp))
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                LevelText(level)
-                Text(
-                    "$exp/${maxExp.toInt()}",
-                    fontSize = 12.sp
+                LinearWavyProgressIndicator(
+                    modifier = Modifier.weight(1f),   // 不要 fillMaxWidth
+                    color = MaterialTheme.colorScheme.primary,
+                    trackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f),
+                    progress = { progress },
+                    amplitude = { 1.4f },             // 报类型错就换 1.4.dp
                 )
+                LevelText(percentText)
+            }
+
+            Spacer(Modifier.height(8.dp))
+
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                LevelText(stage.level)
+                Text("$safeExp/${stage.maxExp}", fontSize = 12.sp)
             }
         }
     }

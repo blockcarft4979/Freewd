@@ -133,6 +133,18 @@
     <!-- ========== 共通ステータス ========== -->
     <string name="setting_unsupported_devices">非対応デバイス</string>
     <string name="setting_theme_hint">テーマ</string>
+    <string name="setting_appearance_hint">外観</string>
+    <string name="setting_appearance_system">システムに従う</string>
+    <string name="setting_appearance_light">ライト</string>
+    <string name="setting_appearance_dark">ダーク</string>
+    <string name="setting_language_hint">言語</string>
+    <string name="setting_language_title">アプリの言語</string>
+    <string name="language_follow_system">システムに従う</string>
+    <string name="language_zh_cn">简体中文</string>
+    <string name="language_zh_tw">繁體中文</string>
+    <string name="language_en">English</string>
+    <string name="language_ja">日本語</string>
+    <string name="language_ko">한국어</string>
     <string name="setting_black_theme_hint">ピュアブラックテーマ</string>
     <string name="setting_post_date">正確な時刻を表示</string>
     <string name="setting_posting_show_title">投稿時にタイトル入力欄を表示</string>
@@ -171,4 +183,9 @@
     <string name="browser_download_confirm_content">このファイルが安全かどうか確認できません。慎重に進めてください</string>
     <string name="save_to_album_success">アルバムに保存しました</string>
     <string name="save_to_album_failed">保存に失敗しました</string>
+
+    <!-- ========== スプラッシュ画面 ========== -->
+    <string name="setting_general_hint">一般</string>
+    <string name="setting_launch_screen_hint">スプラッシュ画面を表示</string>
+    <string name="launch_welcome_hint">Freewd コミュニティへようこそ</string>
 </resources>

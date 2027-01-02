@@ -33,9 +33,9 @@ import com.freewdcmkt.bck.data.screen.AboutAppScreenData
 import com.freewdcmkt.bck.data.screen.AuthScreenData
 import com.freewdcmkt.bck.data.screen.BrowserScreenData
 import com.freewdcmkt.bck.data.screen.ChangePasswordScreenData
-import com.freewdcmkt.bck.data.screen.EmptyScreenData
 import com.freewdcmkt.bck.data.screen.FeedDetailScreenData
 import com.freewdcmkt.bck.data.screen.HomeScreenData
+import com.freewdcmkt.bck.data.screen.LaunchScreenData
 import com.freewdcmkt.bck.data.screen.NotificationScreen
 import com.freewdcmkt.bck.data.screen.PostFeedScreen
 import com.freewdcmkt.bck.data.screen.SearchScreen
@@ -47,6 +47,7 @@ import com.freewdcmkt.bck.layout.ui.community.PostFeedLayout
 import com.freewdcmkt.bck.layout.ui.community.SearchLayout
 import com.freewdcmkt.bck.layout.ui.other.About
 import com.freewdcmkt.bck.layout.ui.other.BrowserLayout
+import com.freewdcmkt.bck.layout.ui.other.LaunchUi
 import com.freewdcmkt.bck.layout.ui.other.Settings
 import com.freewdcmkt.bck.layout.ui.user.Notification
 import com.freewdcmkt.bck.layout.ui.user.UserProfileLayout
@@ -60,6 +61,7 @@ class RefreshStateViewModel : ViewModel() {
 @Composable
 fun FreewdAppNavHost(
     backStack: NavBackStack<NavKey>,
+    showLaunchUi: Boolean = true,
     refreshViewModel: RefreshStateViewModel = viewModel()
 ) {
     val context = LocalContext.current
@@ -116,7 +118,7 @@ fun FreewdAppNavHost(
                     ))
         },
         entryProvider = entryProvider {
-            entry<EmptyScreenData>{ Column(modifier = Modifier.fillMaxSize()){} }
+            entry<LaunchScreenData>{ if (showLaunchUi) LaunchUi() }
             entry<AuthScreenData> {AuthLayout()  }
             entry<HomeScreenData> {
                 HomeNavHost(

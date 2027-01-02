@@ -3,7 +3,7 @@ package com.freewdcmkt.bck.api
 object RetroApi {
     const val V2_BASE_URL = "https://app.freewd.top/api/v2/index/"
 
-    const val COMMUNITY_BASE_URL = "https://community.freewd.top/app/api/v1/"
+    const val COMMUNITY_BASE_URL = "https://community.freewd.top/api/v2/"
 
     object Auth {
         const val LOGIN = "auth/login"
@@ -35,8 +35,8 @@ object RetroApi {
     }
 
     object Other {
-        const val HOME_DATA = "community/home_data.json"
-        const val FEED_ERROR_HINT = "community/feed_error_hint.json"
+        const val HOME_DATA = "home_data.json"
+        const val FEED_ERROR_HINT = "feed_error_hint.json"
     }
 
 

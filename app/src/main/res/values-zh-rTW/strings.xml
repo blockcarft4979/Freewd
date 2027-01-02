@@ -136,6 +136,18 @@
     <string name="setting_enable_dynamic_hint">動態色彩</string>
     <string name="setting_unsupported_devices">不支援的裝置 :(</string>
     <string name="setting_theme_hint">主題</string>
+    <string name="setting_appearance_hint">顏色外觀</string>
+    <string name="setting_appearance_system">跟隨系統</string>
+    <string name="setting_appearance_light">亮色</string>
+    <string name="setting_appearance_dark">暗色</string>
+    <string name="setting_language_hint">語言</string>
+    <string name="setting_language_title">應用語言</string>
+    <string name="language_follow_system">跟隨系統</string>
+    <string name="language_zh_cn">简体中文</string>
+    <string name="language_zh_tw">繁體中文</string>
+    <string name="language_en">English</string>
+    <string name="language_ja">日本語</string>
+    <string name="language_ko">한국어</string>
     <string name="setting_black_theme_hint">純黑背景</string>
     <!-- ========== 通用狀態 ========== -->
     <string name="setting_post_date">顯示準確時間</string>
@@ -170,5 +182,10 @@
     <string name="setting_privacy_hint">隱私</string>
     <string name="save_to_album_success">已儲存至相簿</string>
     <string name="save_to_album_failed">儲存失敗</string>
+
+    <!-- ========== 啟動畫面 ========== -->
+    <string name="setting_general_hint">一般</string>
+    <string name="setting_launch_screen_hint">顯示啟動畫面</string>
+    <string name="launch_welcome_hint">歡迎使用 Freewd 社群</string>
 
 </resources>

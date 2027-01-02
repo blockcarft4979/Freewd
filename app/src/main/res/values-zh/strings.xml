@@ -146,6 +146,18 @@
     <string name="save_to_album_permission_required">需要存储权限</string>
     <string name="setting_enable_dynamic_hint">动态取色</string>
     <string name="setting_theme_hint">主题</string>
+    <string name="setting_appearance_hint">颜色外观</string>
+    <string name="setting_appearance_system">跟随系统</string>
+    <string name="setting_appearance_light">亮色</string>
+    <string name="setting_appearance_dark">暗色</string>
+    <string name="setting_language_hint">语言</string>
+    <string name="setting_language_title">应用语言</string>
+    <string name="language_follow_system">跟随系统</string>
+    <string name="language_zh_cn">简体中文</string>
+    <string name="language_zh_tw">繁體中文</string>
+    <string name="language_en">English</string>
+    <string name="language_ja">日本語</string>
+    <string name="language_ko">한국어</string>
     <!-- ========== 帖子详情操作失败提示 ========== -->
     <string name="feed_markdown_hint">这是一则 Markdown 帖子</string>
     <string name="feed_edited">已编辑</string>
@@ -167,4 +179,9 @@
     <string name="setting_privacy_hint">隐私</string>
     <string name="save_to_album_success">已保存至相册</string>
     <string name="save_to_album_failed">保存失败</string>
+
+    <!-- ========== 启动图 ========== -->
+    <string name="setting_general_hint">通用</string>
+    <string name="setting_launch_screen_hint">显示启动图</string>
+    <string name="launch_welcome_hint">欢迎使用 Freewd 社区</string>
 </resources>

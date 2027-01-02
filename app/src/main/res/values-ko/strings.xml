@@ -135,6 +135,18 @@
     <string name="setting_enable_dynamic_hint">다이내믹 컬러</string>
     <string name="setting_unsupported_devices">지원되지 않는 기기 :(</string>
     <string name="setting_theme_hint">테마</string>
+    <string name="setting_appearance_hint">화면 모드</string>
+    <string name="setting_appearance_system">시스템 설정 따르기</string>
+    <string name="setting_appearance_light">라이트</string>
+    <string name="setting_appearance_dark">다크</string>
+    <string name="setting_language_hint">언어</string>
+    <string name="setting_language_title">앱 언어</string>
+    <string name="language_follow_system">시스템 설정 따르기</string>
+    <string name="language_zh_cn">简体中文</string>
+    <string name="language_zh_tw">繁體中文</string>
+    <string name="language_en">English</string>
+    <string name="language_ja">日本語</string>
+    <string name="language_ko">한국어</string>
     <string name="setting_black_theme_hint">완전 검정 테마</string>
     <!-- ========== 공통 상태 ========== -->
     <string name="setting_post_date">정확한 시간을 표시</string>
@@ -169,4 +181,9 @@
     <string name="setting_privacy_hint">개인정보 설정</string>
     <string name="save_to_album_success">앨범에 저장되었습니다</string>
     <string name="save_to_album_failed">저장에 실패했습니다</string>
+
+    <!-- ========== 시작 화면 ========== -->
+    <string name="setting_general_hint">일반</string>
+    <string name="setting_launch_screen_hint">시작 화면 표시</string>
+    <string name="launch_welcome_hint">Freewd 커뮤니티에 오신 것을 환영합니다</string>
 </resources>

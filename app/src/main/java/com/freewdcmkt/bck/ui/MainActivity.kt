@@ -2,6 +2,7 @@ package com.freewdcmkt.bck.ui
 
 import android.app.Application
 import android.app.ComponentCaller
+import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
@@ -12,10 +13,14 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.net.toUri
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -23,19 +28,28 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.navigation3.runtime.rememberNavBackStack
 import com.freewdcmkt.bck.data.screen.AuthScreenData
-import com.freewdcmkt.bck.data.screen.EmptyScreenData
 import com.freewdcmkt.bck.data.screen.FeedDetailScreenData
 import com.freewdcmkt.bck.data.screen.HomeScreenData
+import com.freewdcmkt.bck.data.screen.LaunchScreenData
 import com.freewdcmkt.bck.layout.nav.FreewdAppNavHost
 import com.freewdcmkt.bck.ui.theme.FreewdTheme
+import com.freewdcmkt.bck.util.AppLanguageManager
+import com.freewdcmkt.bck.util.AppThemeMode
 import com.freewdcmkt.bck.util.dynamicColorFlow
+import com.freewdcmkt.bck.util.launchScreenFlow
 import com.freewdcmkt.bck.util.pureBlackTheme
+import com.freewdcmkt.bck.util.themeModeFlow
 import com.freewdcmkt.bck.viewmodel.main.LoginState
 import com.freewdcmkt.bck.viewmodel.main.MainViewmodel
+import kotlinx.coroutines.delay
 
 class MainActivity : ComponentActivity() {
 
     private val dynamicIntentUrl = mutableStateOf<String?>(null)
+
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(AppLanguageManager.wrapContext(newBase))
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         Thread.setDefaultUncaughtExceptionHandler { _, e ->
@@ -57,9 +71,26 @@ class MainActivity : ComponentActivity() {
         }
 
         setContent {
+            val themeMode by themeModeFlow().collectAsState(initial = AppThemeMode.SYSTEM)
             val enabledDynamicColors by dynamicColorFlow().collectAsState(initial = false)
             val enabledPureBlackTheme by pureBlackTheme().collectAsState(initial = false)
+            val darkTheme = when (themeMode) {
+                AppThemeMode.SYSTEM -> isSystemInDarkTheme()
+                AppThemeMode.LIGHT -> false
+                AppThemeMode.DARK -> true
+            }
+            SideEffect {
+                // 让状态栏 / 导航栏图标跟随应用内选择的外观，而不是系统外观
+                enableEdgeToEdge(
+                    statusBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { darkTheme },
+                    navigationBarStyle = SystemBarStyle.auto(
+                        Color.argb(0xe6, 0xFF, 0xFF, 0xFF),
+                        Color.argb(0x80, 0x1b, 0x1b, 0x1b)
+                    ) { darkTheme }
+                )
+            }
             FreewdTheme(
+                darkTheme = darkTheme,
                 dynamicColor = enabledDynamicColors,
                 pureBlackTheme = enabledPureBlackTheme
             ) {
@@ -129,8 +160,25 @@ fun MainLayout(
     )
 
     val loginState by viewmodel.loginState.collectAsState()
-    val backStack = rememberNavBackStack(EmptyScreenData)
+    val backStack = rememberNavBackStack(LaunchScreenData)
     val pendingDeepLink = rememberSaveable { mutableStateOf<Int?>(null) }
+
+    // 启动图开关：读取完成前为 null，避免未开启的用户闪一下启动页
+    val showLaunchScreen by produceState<Boolean?>(initialValue = null) {
+        context.launchScreenFlow().collect { value = it }
+    }
+    var launchReady by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(showLaunchScreen) {
+        when (showLaunchScreen) {
+            true -> {
+                // 开启启动图时至少展示 1.5 秒
+                delay(1500)
+                launchReady = true
+            }
+            false -> launchReady = true
+            null -> Unit
+        }
+    }
 
     // 1. 解析 URL → pendingDeepLink
     LaunchedEffect(deepLinkUrl) {
@@ -143,7 +191,8 @@ fun MainLayout(
     //    - 登录/登出时把堆栈切到首页或登录页；
     //    - 深链不再要求“当前必须停在首页”：在任意页面收到深链都直接打开目标帖子，
     //      否则在详情/个人主页等页面点链接会停留在原页面，要返回首页后才会跳转。
-    LaunchedEffect(loginState, pendingDeepLink.value) {
+    LaunchedEffect(loginState, pendingDeepLink.value, launchReady) {
+        if (!launchReady) return@LaunchedEffect
         Log.d("DEEP LINK", "state = $loginState, pending = ${pendingDeepLink.value}, stack = ${backStack.toList()}")
         when (loginState) {
             is LoginState.Loading -> return@LaunchedEffect
@@ -158,7 +207,7 @@ fun MainLayout(
 
             is LoginState.LoggedIn -> {
                 val top = backStack.lastOrNull()
-                if (top == null || top is EmptyScreenData || top is AuthScreenData) {
+                if (top == null || top is LaunchScreenData || top is AuthScreenData) {
                     backStack.clear()
                     backStack.add(HomeScreenData)
                 }
@@ -187,5 +236,9 @@ fun MainLayout(
         }
     }
 
-    FreewdAppNavHost(backStack = backStack)
+    FreewdAppNavHost(
+        backStack = backStack,
+        // 只有明确开启时才渲染启动页；读取中（null）和关闭都不显示，避免闪一下
+        showLaunchUi = showLaunchScreen == true
+    )
 }
